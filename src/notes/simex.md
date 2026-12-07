@@ -32,11 +32,22 @@ films:
     length: 42 s
     video: /assets/uploads/simex-player-3-after-play.mp4
     poster: /assets/uploads/simex-player-3-after-play-poster.jpg
-  - title: Guide for facilitators and designers
-    length: 6 min 02 s
-    video: /assets/uploads/simex-facilitator-guide-v2.mp4
-    url: "https://youtu.be/uN4Dolgsg5E"
-    poster: /assets/uploads/simex-facilitator-guide-v2-poster.jpg
+  - title: "For facilitators, 1: design an exercise"
+    length: 1 min 54 s
+    video: /assets/uploads/simex-facilitator-1-design.mp4
+    poster: /assets/uploads/simex-facilitator-1-design-poster.jpg
+  - title: "For facilitators, 2: run an exercise"
+    length: 1 min 58 s
+    video: /assets/uploads/simex-facilitator-2-run.mp4
+    poster: /assets/uploads/simex-facilitator-2-run-poster.jpg
+  - title: "For facilitators, 3: evaluate"
+    length: 1 min 09 s
+    video: /assets/uploads/simex-facilitator-3-evaluate.mp4
+    poster: /assets/uploads/simex-facilitator-3-evaluate-poster.jpg
+  - title: "For facilitators, 4: from play to the report"
+    length: 1 min 34 s
+    video: /assets/uploads/simex-facilitator-4-report.mp4
+    poster: /assets/uploads/simex-facilitator-4-report-poster.jpg
 ---
 Simulation exercises let a team test an emergency plan before it’s needed. They take weeks to design and are hard to run well, and the record of who decided what, and when, is easily lost before the report is written.
 
@@ -74,7 +85,7 @@ Every part of SIMEX works without AI. Each session asks whether to use AI, a wor
 
 ## Guides and documentation
 
-The [SIMEX guides](https://simex.presentlab.org/help) are open to everyone. There is a one-page quick start for each role (facilitator, designer, participant and evaluator) and for drills, a facilitator handbook, the method handbook with how it maps to WHO, ECDC and US guidance, a glossary that matches the words on screen, a review file for each template, a worked airport exercise from design to final report, and release notes listing every change. The method is at version 0.6. The three short films for players were made in December 2026 on the current screens. The launch film and the guide for facilitators and designers were made in November 2026 and show the earlier screens; the guides describe SIMEX as it is today.
+The [SIMEX guides](https://simex.presentlab.org/help) are open to everyone. There is a one-page quick start for each role (facilitator, designer, participant and evaluator) and for drills, a facilitator handbook, the method handbook with how it maps to WHO, ECDC and US guidance, a glossary that matches the words on screen, a review file for each template, a worked airport exercise from design to final report, and release notes listing every change. The method is at version 0.6. The short films for players and for facilitators were made in December 2026 on the current screens. The launch film was made in November 2026 and shows the earlier screens; the guides describe SIMEX as it is today.
 
 ## What it is not
 
