@@ -20,11 +20,18 @@ films:
     video: /assets/uploads/simex-launch-v2.mp4
     url: "https://youtu.be/rbplp2yJ8sA"
     poster: /assets/uploads/simex-launch-poster.jpg
-  - title: Guide for players
-    length: 2 min 02 s
-    video: /assets/uploads/simex-player-guide-v2.mp4
-    url: "https://youtu.be/563nZ39avxc"
-    poster: /assets/uploads/simex-player-guide-poster.jpg
+  - title: "For players, 1: before play"
+    length: 56 s
+    video: /assets/uploads/simex-player-1-before-play.mp4
+    poster: /assets/uploads/simex-player-1-before-play-poster.jpg
+  - title: "For players, 2: during play"
+    length: 1 min 12 s
+    video: /assets/uploads/simex-player-2-during-play.mp4
+    poster: /assets/uploads/simex-player-2-during-play-poster.jpg
+  - title: "For players, 3: after play"
+    length: 42 s
+    video: /assets/uploads/simex-player-3-after-play.mp4
+    poster: /assets/uploads/simex-player-3-after-play-poster.jpg
   - title: Guide for facilitators and designers
     length: 6 min 02 s
     video: /assets/uploads/simex-facilitator-guide-v2.mp4
@@ -67,7 +74,7 @@ Every part of SIMEX works without AI. Each session asks whether to use AI, a wor
 
 ## Guides and documentation
 
-The [SIMEX guides](https://simex.presentlab.org/help) are open to everyone. There is a one-page quick start for each role (facilitator, designer, participant and evaluator) and for drills, a facilitator handbook, the method handbook with how it maps to WHO, ECDC and US guidance, a glossary that matches the words on screen, a review file for each template, a worked airport exercise from design to final report, and release notes listing every change. The method is at version 0.6. The films above were made in November 2026 and show the earlier screens; the guides describe SIMEX as it is today.
+The [SIMEX guides](https://simex.presentlab.org/help) are open to everyone. There is a one-page quick start for each role (facilitator, designer, participant and evaluator) and for drills, a facilitator handbook, the method handbook with how it maps to WHO, ECDC and US guidance, a glossary that matches the words on screen, a review file for each template, a worked airport exercise from design to final report, and release notes listing every change. The method is at version 0.6. The three short films for players were made in December 2026 on the current screens. The launch film and the guide for facilitators and designers were made in November 2026 and show the earlier screens; the guides describe SIMEX as it is today.
 
 ## What it is not
 
