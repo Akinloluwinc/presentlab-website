@@ -163,4 +163,99 @@
     event.preventDefault();
     playFilm(link);
   });
+
+  // 6. Footer institutional cutaway: cross-highlight rooms with practice links, navigate on
+  //    room click, and animate signal flow only when in view (respecting reduced-motion).
+  const cutaway = document.querySelector("[data-cutaway]");
+  if (cutaway) {
+    const foot = cutaway.closest("footer");
+    const defaultWing = cutaway.dataset.currentWing || "";
+    const wings = [...cutaway.querySelectorAll(".cutaway-wing")];
+    const dims = [...cutaway.querySelectorAll(".cutaway-dim")];
+    const linked = foot ? [...foot.querySelectorAll("a[data-wing]")] : [];
+
+    const setActiveWing = (slug) => {
+      const target = slug || defaultWing;
+      wings.forEach((w) => w.classList.toggle("is-active", !!target && w.dataset.wing === target));
+      dims.forEach((d) => d.classList.toggle("is-dimmed", !!target && d.dataset.dim !== target));
+      linked.forEach((a) => a.classList.toggle("is-active", !!slug && a.dataset.wing === slug));
+    };
+
+    if (defaultWing) setActiveWing("");
+
+    wings.forEach((w) => {
+      w.addEventListener("mouseenter", () => setActiveWing(w.dataset.wing));
+      w.addEventListener("click", () => {
+        if (w.dataset.href) window.location.href = w.dataset.href;
+      });
+    });
+    cutaway.querySelector(".cutaway-overlay")?.addEventListener("mouseleave", () => setActiveWing(""));
+
+    linked.forEach((a) => {
+      a.addEventListener("mouseenter", () => setActiveWing(a.dataset.wing));
+      a.addEventListener("focus", () => setActiveWing(a.dataset.wing));
+      a.addEventListener("mouseleave", () => setActiveWing(""));
+      a.addEventListener("blur", () => setActiveWing(""));
+    });
+
+    const flow = cutaway.querySelector(".cutaway-flow");
+    const dotsGroup = cutaway.querySelector(".cutaway-dots");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData;
+    if (flow && dotsGroup && typeof flow.getTotalLength === "function" && !reduced) {
+      const svgNS = "http://www.w3.org/2000/svg";
+      dotsGroup.textContent = "";
+      const dots = Array.from({ length: 7 }, (_, i) => {
+        const c = document.createElementNS(svgNS, "circle");
+        c.setAttribute("class", "cutaway-dot");
+        c.setAttribute("r", i % 2 === 0 ? "5" : "3.6");
+        dotsGroup.appendChild(c);
+        return { el: c, offset: i / 7 };
+      });
+
+      const totalLen = flow.getTotalLength();
+      let phase = 0;
+      let rafId = 0;
+      let inView = false;
+
+      const placeDots = () => {
+        for (const d of dots) {
+          const p = flow.getPointAtLength(((phase + d.offset) % 1) * totalLen);
+          d.el.setAttribute("cx", p.x.toFixed(1));
+          d.el.setAttribute("cy", p.y.toFixed(1));
+        }
+      };
+      placeDots();
+
+      const renderFrame = () => {
+        rafId = 0;
+        if (!inView || document.hidden) return;
+        phase = (phase + 0.0012) % 1;
+        placeDots();
+        rafId = requestAnimationFrame(renderFrame);
+      };
+
+      const syncPlay = () => {
+        if (inView && !document.hidden && !rafId) rafId = requestAnimationFrame(renderFrame);
+        else if ((!inView || document.hidden) && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      };
+
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            inView = entries.some((e) => e.isIntersecting);
+            syncPlay();
+          },
+          { threshold: 0.05 },
+        );
+        observer.observe(cutaway);
+      } else {
+        inView = true;
+        syncPlay();
+      }
+      document.addEventListener("visibilitychange", syncPlay);
+    }
+  }
 })();

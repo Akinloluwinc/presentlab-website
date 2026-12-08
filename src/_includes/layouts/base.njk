@@ -47,6 +47,47 @@
 </main>
 
 <footer class="wrap foot">
+  {%- set activeWing = info.slug if section == 'practices' and info else '' -%}
+  <figure class="cutaway" data-cutaway{% if activeWing %} data-current-wing="{{ activeWing }}"{% endif %}>
+    <div class="cutaway-stage">
+      <img class="cutaway-img" src="/assets/footer-cutaway.png?v={{ '/assets/footer-cutaway.png' | version }}" alt="Architectural cutaway connecting Present Lab’s four practices: an airport health screening bay, a ministry digital office, a civic facilitation courtyard, and a foundation boardroom." width="1920" height="468">
+      <svg class="cutaway-overlay" viewBox="0 0 1000 244" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <rect class="cutaway-dim" data-dim="health-security" x="0" y="0" width="295" height="244"/>
+        <rect class="cutaway-dim" data-dim="ai-digital" x="295" y="0" width="237" height="244"/>
+        <rect class="cutaway-dim" data-dim="social-economic-justice" x="532" y="0" width="210" height="244"/>
+        <rect class="cutaway-dim" data-dim="philanthropy" x="742" y="0" width="258" height="244"/>
+        <polygon class="cutaway-wing" data-wing="health-security" data-href="/health-security/" points="22,118 92,34 348,79 295,224 22,182"/>
+        <polygon class="cutaway-wing" data-wing="ai-digital" data-href="/ai-digital/" points="295,224 348,79 372,46 596,78 532,224"/>
+        <polygon class="cutaway-wing" data-wing="social-economic-justice" data-href="/social-economic-justice/" points="532,224 596,78 618,36 818,68 742,224"/>
+        <polygon class="cutaway-wing" data-wing="philanthropy" data-href="/philanthropy/" points="742,224 818,68 978,96 920,224"/>
+        <path class="cutaway-flow" d="M 62,143 C 122,118 182,146 252,142 C 312,139 330,149 385,137 C 442,124 496,136 552,142 C 608,148 648,128 708,146 C 760,160 815,145 886,140" fill="none"/>
+        <g class="cutaway-dots">
+          <circle class="cutaway-dot" cx="168" cy="138" r="4.8"/>
+          <circle class="cutaway-dot" cx="418" cy="133" r="4.8"/>
+          <circle class="cutaway-dot" cx="645" cy="138" r="4.8"/>
+          <circle class="cutaway-dot" cx="842" cy="143" r="4.8"/>
+        </g>
+      </svg>
+    </div>
+    <figcaption class="cutaway-key">
+      <a class="cutaway-room" href="/health-security/" data-wing="health-security"{% if activeWing == 'health-security' %} aria-current="page"{% endif %}>
+        <span class="cutaway-room-name">Health Security</span>
+        <span class="cutaway-room-sub">Airport screening bay and Port Health SOPs</span>
+      </a>
+      <a class="cutaway-room" href="/ai-digital/" data-wing="ai-digital"{% if activeWing == 'ai-digital' %} aria-current="page"{% endif %}>
+        <span class="cutaway-room-name">AI and Digital</span>
+        <span class="cutaway-room-sub">Ministry desk and institutional orchestration</span>
+      </a>
+      <a class="cutaway-room" href="/social-economic-justice/" data-wing="social-economic-justice"{% if activeWing == 'social-economic-justice' %} aria-current="page"{% endif %}>
+        <span class="cutaway-room-name">Social and Economic Justice</span>
+        <span class="cutaway-room-sub">Civic facilitation courtyard</span>
+      </a>
+      <a class="cutaway-room" href="/philanthropy/" data-wing="philanthropy"{% if activeWing == 'philanthropy' %} aria-current="page"{% endif %}>
+        <span class="cutaway-room-name">Philanthropy</span>
+        <span class="cutaway-room-sub">Open boardroom shifting operational power</span>
+      </a>
+    </figcaption>
+  </figure>
   <div class="grid">
     <div class="f-brand">
       <img src="/assets/logo-lockup-black.png" alt="Present Lab" width="114" height="26">
@@ -56,7 +97,7 @@
       <p class="f-lab">Practices</p>
       <ul>
         {%- for p in site.practices %}
-        <li><a href="{{ p.url }}">{{ p.name }}</a></li>
+        <li><a href="{{ p.url }}" data-wing="{{ p.slug }}"{% if activeWing == p.slug %} aria-current="page"{% endif %}>{{ p.name }}</a></li>
         {%- endfor %}
       </ul>
     </nav>
