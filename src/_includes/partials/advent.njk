@@ -1,0 +1,36 @@
+{#- Seasonal advent doors at the top of the footer (site.advent in src/_data/site.js).
+    The section ships hidden; site.js shows it from 1 December to site.advent.until, Abuja time,
+    opens the doors for the days that have passed and gives today's door its green knob.
+    Six ornaments take turns behind the doors; each is drawn once here and reused. -#}
+{%- set adv = site.advent -%}
+<section class="adv" data-advent data-year="{{ adv.year }}" data-until="{{ adv.until }}" aria-labelledby="adv-h" hidden>
+  <svg class="adv-sprite" aria-hidden="true" focusable="false">
+    <symbol id="adv-o0" viewBox="0 0 40 40"><path d="M20 4 L24.5 15 L36 15.5 L27 23 L30 34.5 L20 28 L10 34.5 L13 23 L4 15.5 L15.5 15 Z" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="20" r="2.5" fill="#00FF00"/></symbol>
+    <symbol id="adv-o1" viewBox="0 0 40 40"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M20 6 C12 6 11 14 11 20 C11 25 9 28 7 30 H33 C31 28 29 25 29 20 C29 14 28 6 20 6 Z"/><path d="M20 3 V6"/></g><circle cx="20" cy="33.5" r="3" fill="#00FF00"/></symbol>
+    <symbol id="adv-o2" viewBox="0 0 40 40"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><rect x="14" y="16" width="12" height="20"/><path d="M20 16 V12"/></g><path d="M20 4 C23 8 23 11 20 12 C17 11 17 8 20 4 Z" fill="#00FF00"/></symbol>
+    <symbol id="adv-o3" viewBox="0 0 40 40"><g fill="none" stroke="#000" stroke-width="1.5"><circle cx="20" cy="23" r="12"/><rect x="17" y="8" width="6" height="4"/><path d="M8.5 20 C14 24 26 24 31.5 20"/></g><circle cx="20" cy="29" r="2.5" fill="#00FF00"/></symbol>
+    <symbol id="adv-o4" viewBox="0 0 40 40"><g transform="translate(20 21) scale(.88) translate(-20 -21)"><g fill="none" stroke="#000" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(19 25) rotate(36)"><path d="M0 0 L-3.5 -4.5 L-6 -3 L-9 -6.2 L-11.8 -3.6 L-15 -5.6 L-17 -2.6 L-20.5 0 L-17 2.6 L-15 5.6 L-11.8 3.6 L-9 6.2 L-6 3 L-3.5 4.5 Z"/><path d="M-1 0 H-17" stroke-width="1.2"/></g><g transform="translate(21 25) scale(-1 1) rotate(36)"><path d="M0 0 L-3.5 -4.5 L-6 -3 L-9 -6.2 L-11.8 -3.6 L-15 -5.6 L-17 -2.6 L-20.5 0 L-17 2.6 L-15 5.6 L-11.8 3.6 L-9 6.2 L-6 3 L-3.5 4.5 Z"/><path d="M-1 0 H-17" stroke-width="1.2"/></g></g><circle cx="16.8" cy="27" r="3.4" fill="#00FF00"/><circle cx="23.2" cy="27" r="3.4" fill="#00FF00"/><circle cx="20" cy="31.5" r="3.4" fill="#00FF00"/></g></symbol>
+    <symbol id="adv-o5" viewBox="0 0 40 40"><g fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"><rect x="8" y="16" width="24" height="18"/><rect x="6" y="11" width="28" height="5"/><path d="M20 11 V34"/></g><path d="M20 11 C16 4 10 6 13 10 C14 11 17 11 20 11 C23 11 26 11 27 10 C30 6 24 4 20 11 Z" fill="#00FF00"/></symbol>
+  </svg>
+  <div class="grid adv-head">
+    <div class="adv-title">
+      <p class="adv-kick">Advent, {{ adv.year }}</p>
+      <h2 class="adv-h" id="adv-h">Twenty-four small doors.</h2>
+    </div>
+    <p class="adv-p" data-after="All twenty-four are open. Happy Christmas, and a gentle new year.">One opens each day until Christmas. Today’s is the one with the green knob. Behind each is something we’re looking forward to.</p>
+  </div>
+  <div class="adv-roofs" aria-hidden="true">
+    {%- for c in range(0, 12) %}
+    <svg viewBox="0 0 100 46" preserveAspectRatio="none" focusable="false"><path d="M0 46 L50 4 L100 46" fill="none" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>{% if c in [1, 4, 6, 9, 11] %}<path d="M70 21 V8 H80 V29" fill="#fff" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>{% endif %}</svg>
+    {%- endfor %}
+  </div>
+  <ol class="adv-doors">
+    {%- for word in adv.words %}
+    <li class="adv-w" data-n="{{ loop.index }}">
+      <div class="adv-in"><svg class="adv-orn" aria-hidden="true" focusable="false"><use href="#adv-o{{ loop.index0 % 6 }}"/></svg><span>{{ word }}</span></div>
+      <button class="adv-door" type="button" data-word="{{ word }}"><span class="adv-n" aria-hidden="true">{{ loop.index }}</span><span class="adv-k" aria-hidden="true"></span><span class="vh">Door {{ loop.index }}</span></button>
+    </li>
+    {%- endfor %}
+  </ol>
+  <p class="adv-note" aria-live="polite"></p>
+</section>

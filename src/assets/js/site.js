@@ -258,4 +258,77 @@
       document.addEventListener("visibilitychange", syncPlay);
     }
   }
+
+  // 7. Seasonal advent doors (partials/advent.njk). Shown from 1 December to data-until, by the date
+  //    in Abuja. Doors before today stand open; today's door opens on a click and stays open in this
+  //    browser; later doors give a small shake. ?advent=YYYY-MM-DD previews another day.
+  const advent = document.querySelector("[data-advent]");
+  if (advent) {
+    const year = advent.dataset.year;
+    const until = advent.dataset.until || `${+year + 1}-01-06`;
+    let iso = "";
+    try {
+      iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    } catch {
+      iso = new Date().toISOString().slice(0, 10);
+    }
+    const asked = new URLSearchParams(location.search).get("advent");
+    if (asked && /^\d{4}-\d{2}-\d{2}$/.test(asked)) iso = asked;
+
+    if (year && iso >= `${year}-12-01` && iso <= until) {
+      const day = iso < `${year}-12-25` ? +iso.slice(8, 10) : 25;
+      const note = advent.querySelector(".adv-note");
+      const ord = (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+      let openedToday = false;
+      try {
+        openedToday = !asked && localStorage.getItem("pl_advent") === iso;
+      } catch {}
+
+      const setOpen = (cell, door, n) => {
+        cell.classList.remove("is-today", "is-future");
+        cell.classList.add("is-open");
+        cell.querySelector(".adv-in").removeAttribute("aria-hidden");
+        door.setAttribute("aria-label", `Door ${n}, open: ${door.dataset.word}`);
+        door.setAttribute("aria-disabled", "true");
+        door.tabIndex = -1;
+      };
+
+      advent.querySelectorAll(".adv-w").forEach((cell) => {
+        const n = +cell.dataset.n;
+        const door = cell.querySelector(".adv-door");
+        if (n < day || (n === day && openedToday)) {
+          setOpen(cell, door, n);
+          return;
+        }
+        cell.querySelector(".adv-in").setAttribute("aria-hidden", "true");
+        if (n === day) {
+          cell.classList.add("is-today");
+          door.setAttribute("aria-label", `Door ${n}, today’s door. Open it.`);
+        } else {
+          cell.classList.add("is-future");
+          door.setAttribute("aria-label", `Door ${n}, opens on the ${ord(n)} of December`);
+        }
+        door.addEventListener("click", () => {
+          if (cell.classList.contains("is-today")) {
+            setOpen(cell, door, n);
+            note.textContent = `Behind today’s door: ${door.dataset.word.toLowerCase()}.`;
+            try {
+              if (!asked) localStorage.setItem("pl_advent", iso);
+            } catch {}
+          } else if (cell.classList.contains("is-future")) {
+            cell.classList.remove("is-shake");
+            void cell.offsetWidth;
+            cell.classList.add("is-shake");
+            note.textContent = `Not yet. Door ${n} opens on the ${ord(n)} of December.`;
+          }
+        });
+      });
+
+      if (day > 24) {
+        const lede = advent.querySelector(".adv-p");
+        if (lede?.dataset.after) lede.textContent = lede.dataset.after;
+      }
+      advent.hidden = false;
+    }
+  }
 })();

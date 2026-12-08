@@ -47,6 +47,7 @@
 </main>
 
 <footer class="wrap foot">
+  {%- if site.advent and site.advent.on %}{% include "partials/advent.njk" %}{% endif %}
   {%- set activeWing = info.slug if section == 'practices' and info else '' -%}
   <figure class="cutaway" data-cutaway{% if activeWing %} data-current-wing="{{ activeWing }}"{% endif %}>
     <div class="cutaway-stage">

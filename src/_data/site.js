@@ -14,6 +14,20 @@ export default {
   // Deploy previews use it to show what a page will look like before every link is in place.
   preview: process.env.CONTEXT !== "production",
 
+  // Seasonal: the advent doors at the top of the footer, on every page. Browsers show them from
+  // 1 December to `until` (Abuja time); outside those dates they stay hidden. Set `on: false`, or
+  // delete this block, to take them off the site. One word sits behind each door, 1 to 24.
+  advent: {
+    on: true,
+    year: 2026,
+    until: "2027-01-06",
+    words: [
+      "Rest", "Chin chin", "Thanks", "Zobo", "Light", "Jollof", "Kindness", "Harmattan",
+      "Carols", "Puff-puff", "Patience", "Family", "Laughter", "Small chops", "Quiet", "Friends",
+      "Generosity", "Suya", "Home", "Stories", "Calm", "Welcome", "Peace", "Happy Christmas",
+    ],
+  },
+
   // One line under the home page headline, linking to a note. Delete this block to remove it.
   announcement: {
     lead: "SIMEX is",

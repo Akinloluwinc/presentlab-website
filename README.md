@@ -28,6 +28,7 @@ Netlify, with a notes editor at `/admin/` ([Decap CMS](https://decapcms.org/)).
 | Files uploaded through the editor (PDFs) | `src/assets/uploads/` |
 | A looping animation on a note (only the airports methodology note has one) | `src/notes/<note>.11tydata.js`, video and poster in `src/assets/uploads/` |
 | Films on a note (self-hosted MP4s or YouTube/Vimeo links; only the SIMEX note has them) | the note's `films` (Methods → Films in the editor), videos and posters in `src/assets/uploads/`. A film without a video file or link shows only on deploy previews |
+| Seasonal advent doors at the top of the footer (shown 1 December to 6 January, Abuja time) | `advent` in `src/_data/site.js` (the 24 words, the year, the last day; set `on: false` to take them down), `src/_includes/partials/advent.njk`, section 7 of `src/assets/js/site.js`. Add `?advent=2026-12-24` to any address to preview another day |
 | The editor: settings and preview | `src/admin/config.yml`, `src/admin/preview.js` |
 | Build settings | `eleventy.config.js`, `netlify.toml` |
 
