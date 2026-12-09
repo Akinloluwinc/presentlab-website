@@ -312,6 +312,60 @@ section{scroll-margin-top:24px}
 }
 .f-legal{grid-column:1/-1;margin-top:16px;padding-top:16px;border-top:1px solid var(--rule);font-size:15px}
 
+/* ---------- Seasonal: twenty-four small doors (partials/advent.njk, site.js section 7) ----------
+   A street of twelve roofs over twenty-four doors. Past doors stand open, today's has the green
+   knob, later ones stay shut. Delete this block with the partial when the season is retired. */
+.adv{--adv-in:#F4F3EE;padding-top:clamp(4px,1.2vw,16px);padding-bottom:clamp(24px,2.8vw,40px);margin-bottom:clamp(32px,3.8vw,48px);
+  border-bottom:1px solid var(--rule);color:var(--ink)}
+.adv[hidden]{display:none}
+.adv-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.adv-head{align-items:end;row-gap:18px;margin-bottom:clamp(32px,3.5vw,48px)}
+.adv-title{grid-column:1/span 7}
+.adv-kick{font-size:16px;font-style:italic;color:var(--ink-2)}
+.adv-h{margin-top:12px;font-size:clamp(38px,4.4vw,62px);line-height:1.06;font-style:italic;font-weight:420;letter-spacing:-.02em;
+  font-variation-settings:"opsz" 60;text-wrap:balance}
+.adv-p{grid-column:9/span 4;color:var(--ink-2);font-size:clamp(17px,1.3vw,19px);text-wrap:pretty}
+.adv-roofs,.adv-doors{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:22px}
+.adv-roofs{margin-bottom:-1px}
+.adv-roofs svg{display:block;width:100%;height:auto;aspect-ratio:100/46;overflow:visible}
+.adv-doors{row-gap:16px}
+.adv-w{position:relative;aspect-ratio:4/5;border:1px solid var(--ink);background:var(--adv-in);perspective:1400px;container-type:inline-size}
+.adv-in{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  padding:6px;text-align:center}
+.adv-orn{width:46%;height:auto;aspect-ratio:1;overflow:visible}
+.adv-in span{font-size:12px;font-size:clamp(10px,14.5cqi,13px);line-height:1.2;color:var(--ink)}
+.adv-door{position:absolute;inset:-1px;display:block;width:calc(100% + 2px);padding:0;border:1px solid var(--ink);background:var(--paper);
+  font:inherit;color:var(--ink);cursor:pointer;transform-origin:0 50%;transition:transform .9s cubic-bezier(.3,1.25,.4,1)}
+.adv-door::before{content:"";position:absolute;inset:6px;border:1px solid var(--rule)}
+.adv-n{position:absolute;left:10%;top:8%;font-size:clamp(22px,2.3vw,34px);line-height:1;font-style:italic;font-variant-numeric:oldstyle-nums}
+.adv-k{position:absolute;right:12%;top:50%;width:7px;height:7px;border-radius:50%;background:var(--struck);transform:translateY(-50%)}
+.adv-n,.adv-k{transition:opacity .3s}
+.adv-w.is-today .adv-k{width:10px;height:10px;background:var(--signal)}
+.adv-w.is-open .adv-door{transform:rotateY(-104deg);background:#FAFAF7;cursor:default}
+.adv-w.is-open .adv-n,.adv-w.is-open .adv-k{opacity:0}
+.adv-w.is-future .adv-door{cursor:not-allowed}
+.adv-door:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:0}
+.adv-note{margin-top:22px;min-height:1.6em;font-size:16px;font-style:italic;color:var(--ink-2)}
+@media (prefers-reduced-motion:no-preference){
+  .adv-w.is-today .adv-door{animation:adv-knock 4s ease-in-out 1.5s infinite}
+  .adv-w.is-shake{animation:adv-shake .4s ease-in-out}
+}
+@keyframes adv-knock{0%,86%,100%{transform:rotateY(0)}90%{transform:rotateY(-14deg)}94%{transform:rotateY(-4deg)}}
+@keyframes adv-shake{25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){.adv-door{transition:none}}
+@media (min-width:861px) and (max-width:1280px){
+  .adv-roofs,.adv-doors{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .adv-roofs svg:nth-child(n+9){display:none}
+}
+@media (max-width:860px){
+  .adv-title,.adv-p{grid-column:1/-1}
+  .adv-roofs,.adv-doors{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:10px}
+  .adv-doors{row-gap:10px}
+  .adv-roofs svg:nth-child(n+7){display:none}
+  .adv-in span{display:none}
+  .adv-orn{width:56%}
+}
+
 /* ---------- One authored moment: the home edit plays once ---------- */
 @media (prefers-reduced-motion:no-preference){
   html:not(.hero-seen) .hero del{animation:strike .45s var(--ease) .2s both}
@@ -447,7 +501,7 @@ section{scroll-margin-top:24px}
 @media print{
   :root{--m:0px}
   body{font-size:11.5pt;line-height:1.5;color:#000;background:#fff}
-  .skip,.nav,.menu,.actions,.filter,.more,.ask,.f-nav,.anim-toggle,.film-tri,.cutaway-overlay{display:none!important}
+  .skip,.nav,.menu,.actions,.filter,.more,.ask,.f-nav,.anim-toggle,.film-tri,.cutaway-overlay,.adv{display:none!important}
   .hero del,.hero ins{animation:none!important}
   .top{padding:0 0 14pt;border-bottom:1pt solid #000}
   .hero,.phead,.entry{padding-top:18pt;padding-bottom:18pt}
