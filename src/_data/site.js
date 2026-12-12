@@ -28,7 +28,7 @@ export default {
     ],
   },
 
-  // One line under the home page headline, linking to a note. Delete this block to remove it.
+  // One line under the headline on /about/ (not shown on the one-screen home page), linking to a note. Delete this block to remove it.
   announcement: {
     lead: "SIMEX is",
     del: "coming soon",
@@ -39,10 +39,9 @@ export default {
 
   nav: [
     { label: "Practices", url: "/#practices", section: "practices" },
-    { label: "Method", url: "/#method" },
-    { label: "Work", url: "/#work" },
+    { label: "About", url: "/about/", section: "about" },
     { label: "Notes", url: "/notes/", section: "notes" },
-    { label: "Contact", url: "/#contact" },
+    { label: "Contact", url: "/about/#contact" },
   ],
 
   // The four practices: names and addresses. Each page's words live in src/practices/.

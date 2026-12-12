@@ -332,3 +332,35 @@
     }
   }
 })();
+
+// Home page strip of flagship work: drift slowly sideways in a loop. Readers can still swipe or
+// tab through it; it pauses on hover, focus and touch, and stays still for reduced motion.
+(() => {
+  const track = document.querySelector("[data-shelf]");
+  if (!track || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  track.parentElement.classList.add("shelf-on");
+  let paused = false;
+  let resumeAt = 0;
+  let pos = track.scrollLeft;
+  const hold = (ms) => { resumeAt = performance.now() + ms; };
+  track.addEventListener("mouseenter", () => { paused = true; });
+  track.addEventListener("mouseleave", () => { paused = false; pos = track.scrollLeft; });
+  track.addEventListener("focusin", () => { paused = true; });
+  track.addEventListener("focusout", () => { paused = false; pos = track.scrollLeft; });
+  track.addEventListener("touchstart", () => hold(4000), { passive: true });
+  track.addEventListener("wheel", () => hold(4000), { passive: true });
+  let last = performance.now();
+  const step = (now) => {
+    const dt = Math.min(now - last, 64);
+    last = now;
+    const half = track.scrollWidth / 2;
+    if (!paused && now > resumeAt && !document.hidden && half > track.clientWidth) {
+      if (Math.abs(track.scrollLeft - pos) > 2) pos = track.scrollLeft; // the reader moved it
+      pos += dt * 0.03; // about 30 px a second
+      if (pos >= half) pos -= half;
+      track.scrollLeft = pos;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+})();
