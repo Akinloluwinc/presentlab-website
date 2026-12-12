@@ -11,9 +11,9 @@ export default [
   },
   {
     name: "Learning Platform",
-    kind: "Social and economic justice",
-    line: "Tools to co-design and test locally led development with civil society.",
-    url: "/notes/locally-led-development-in-civil-society/",
+    kind: "Coming soon",
+    line: "",
+    soon: true,
   },
   {
     name: "Diagnostic method notes",
@@ -28,9 +28,9 @@ export default [
     url: "/notes/an-evening-on-ai/",
   },
   {
-    name: "The Lag Atlas",
+    name: "The Access Lag Atlas",
     kind: "Coming soon",
-    line: "",
+    line: "How long each vaccine, test and medicine takes to reach each African country after first approval.",
     soon: true,
   },
 ];
