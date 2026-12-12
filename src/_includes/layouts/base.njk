@@ -27,7 +27,7 @@
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v={{ '/assets/css/site.css' | version }}">
 </head>
-<body>
+<body{% if onePage %} class="is-one"{% endif %}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
   <a class="brand" href="/" aria-label="Present Lab, home"><img src="/assets/logo-lockup-black.png" alt="Present Lab" width="132" height="30"></a>
@@ -46,6 +46,12 @@
 {{ content | safe }}
 </main>
 
+{%- if onePage %}
+<footer class="wrap foot-one">
+  <p>© {{ site.year }} {{ site.name }} · {{ site.location }} · <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+  <p><a href="/about/">About</a> <a href="/notes/">Notes</a> <a href="/about/#contact">Contact</a></p>
+</footer>
+{%- else %}
 <footer class="wrap foot">
   {%- if site.advent and site.advent.on %}{% include "partials/advent.njk" %}{% endif %}
   {%- set activeWing = info.slug if section == 'practices' and info else '' -%}
@@ -106,13 +112,15 @@
       <p class="f-lab">Studio</p>
       <ul>
         <li><a href="/notes/"{% if section == 'notes' %} aria-current="{{ 'page' if page.url == '/notes/' else 'true' }}"{% endif %}>Notes</a></li>
-        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/about/#contact">Contact</a></li>
         <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
       </ul>
     </nav>
     <p class="f-legal">© {{ site.year }} {{ site.name }}. {{ site.legal }}</p>
   </div>
 </footer>
+{%- endif %}
 <script src="/assets/js/site.js?v={{ '/assets/js/site.js' | version }}" defer></script>
 </body>
 </html>

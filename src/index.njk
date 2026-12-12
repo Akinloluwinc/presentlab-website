@@ -1,108 +1,55 @@
 ---
 layout: layouts/base.njk
 permalink: /
+onePage: true
 metaTitle: Present Lab — Evidence-led design studio
 metaDescription: An evidence-led design studio working with governments, multilateral bodies, foundations and civil society, through four practices that share one method.
 ogImage: /assets/og/home.png
 ---
-{%- from "partials/note-row.njk" import noteRow -%}
-{%- from "partials/work-table.njk" import workTable -%}
-<section class="wrap hero" aria-labelledby="h-hero">
-  <div class="grid">
-    <h1 id="h-hero">
-      <span class="vh">Building a world that works for more of us.</span>
-      <span aria-hidden="true"><span class="l1">Building <del>a better future for all</del></span> <ins>a world that works for more of us.</ins></span>
-    </h1>
-    <div class="hero-foot">
-      <p class="lead">Present Lab is an evidence-led design studio. We work with governments, multilateral bodies, foundations and civil society on the part that comes after the commitment: making it work in practice.</p>
-      <div class="actions">
-        <a class="btn" href="mailto:{{ site.email }}?subject=Discussing%20an%20assignment">Discuss an assignment</a>
-        <a class="tl" href="#work">See where we’ve worked</a>
-      </div>
+{#- The home page is one screen: a line, four practices, and a strip of flagship work.
+    The rest of the old home page (method, work, notes, contact) lives on /about/. -#}
+{%- from "partials/sketch.njk" import sketch -%}
+<div class="wrap one">
+  <h1 class="one-h1">
+    <span class="vh">Present Lab. Building a world that works for more of us.</span>
+    <span aria-hidden="true">Building <del>a better future for all</del> <ins>a world that works for more of us.</ins></span>
+  </h1>
+
+  <section class="boxes-sec" id="practices" aria-labelledby="h-prac">
+    <h2 id="h-prac" class="vh">Four practices</h2>
+    <ul class="boxes">
+      {%- for item in collections.practices %}
+      {%- set p = item.data %}
+      <li class="box">
+        <a href="{{ item.url }}">
+          {{ sketch(p.info.slug) }}
+          <span class="box-text">
+            <span class="box-edit" aria-hidden="true"><del>{{ p.del }}</del> <ins>{{ p.ins }}</ins></span>
+            <span class="box-name">{{ p.info.name }}</span>
+            <span class="box-blurb">{{ p.blurb }}</span>
+          </span>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
+
+  <section class="shelf" aria-labelledby="h-shelf">
+    <h2 id="h-shelf" class="shelf-h">From the lab</h2>
+    <div class="shelf-track" data-shelf>
+      {%- for pass in [1, 2] %}
+      <ul class="shelf-list"{% if pass == 2 %} aria-hidden="true"{% endif %}>
+        {%- for item in products %}
+        <li class="prod{% if item.soon %} prod-soon{% endif %}">
+          {%- if item.url and not item.soon %}<a href="{{ item.url }}"{% if pass == 2 %} tabindex="-1"{% endif %}>{% else %}<div>{% endif %}
+            <span class="prod-kind">{{ item.kind }}</span>
+            <span class="prod-name">{{ item.name }}{% if item.status %} <span class="prod-status">{{ item.status }}</span>{% endif %}</span>
+            {%- if item.line %}<span class="prod-line">{{ item.line }}</span>{% endif %}
+          {%- if item.url and not item.soon %}</a>{% else %}</div>{% endif %}
+        </li>
+        {%- endfor %}
+      </ul>
+      {%- endfor %}
     </div>
-  </div>
-</section>
-
-{%- if site.announcement %}
-{%- set ann = site.announcement %}
-<aside class="wrap announce" aria-label="Announcement">
-  <div class="announce-in">
-    <h2><a href="{{ ann.url }}"><span class="vh">{{ ann.lead }} {{ ann.ins }}.</span><span aria-hidden="true">{{ ann.lead }} <del>{{ ann.del }}</del> <ins>{{ ann.ins }}</ins>.</span></a></h2>
-    <a class="tl" href="{{ ann.url }}">{{ ann.link }}</a>
-  </div>
-</aside>
-{%- endif %}
-<section class="wrap" id="practices" aria-labelledby="h-prac">
-  <div class="grid opener">
-    <h2 id="h-prac" class="h2">Four practices</h2>
-    <p>Each practice has its own team, partners and body of evidence, and draws on a network of more than one hundred experts. All four make the same edit: from what was promised to what an institution can actually run.</p>
-  </div>
-  <ul class="plist">
-    {%- for item in collections.practices %}
-    {%- set p = item.data %}
-    <li class="prac">
-      <p class="pedit"><span class="vh">{{ p.ins }}, not {{ p.del | lower }}.</span><span aria-hidden="true"><del>{{ p.del }}</del> <ins>{{ p.ins }}</ins></span></p>
-      <div class="pbody">
-        <h3><a href="{{ item.url }}">{{ p.info.name }}</a></h3>
-        <p>{{ p.blurb }}</p>
-        <a class="tl" href="{{ item.url }}" aria-label="Visit the {{ p.info.name }} practice">Visit the practice</a>
-      </div>
-    </li>
-    {%- endfor %}
-  </ul>
-</section>
-
-<section class="wrap sec" id="method" aria-labelledby="h-method">
-  <h2 id="h-method" class="h2 h2-solo">One method</h2>
-  <div class="grid">
-    <p class="method-text">We <b>understand</b> what is in place and which gaps matter most, <b>design</b> fixes sized to the institution that has to run them, <b>test</b> them before anything is relied on, <b>embed</b> procedures, training and ownership inside the institution, and <b>review</b> on a set date, measuring only what the evidence can support.</p>
-    <p class="method-note">We take the five steps in order, and each one leaves the institution with something it keeps.</p>
-  </div>
-</section>
-
-{%- set selectedWork = work.items | homeWork %}
-{%- if selectedWork.length %}
-<section class="wrap sec" id="work" aria-labelledby="h-work">
-  <div class="grid opener">
-    <h2 id="h-work" class="h2">Where we’ve worked</h2>
-    <p>A selection across the four practices. Each practice page carries its full record.</p>
-  </div>
-  {{ workTable(selectedWork, true, "Selected work by Present Lab") }}
-  <p class="reg-note">Findings and procedures belong to the institutions we support. We publish them only with their agreement.</p>
-</section>
-{%- endif %}
-
-<figure class="question" aria-labelledby="q-cap">
-  <div class="wrap grid">
-    <blockquote>Does shifting the power mean shifting the business model?</blockquote>
-    <figcaption id="q-cap">The guiding question of <a href="/notes/the-power-shifting-shuffle/">The Power Shifting Shuffle</a>, our research inside human rights philanthropy.</figcaption>
-  </div>
-</figure>
-
-{%- set featured = collections.notes | homeNotes %}
-{%- if featured.length %}
-<section class="wrap sec" id="notes" aria-labelledby="h-notes">
-  <div class="grid opener">
-    <h2 id="h-notes" class="h2">Notes</h2>
-    <p>Events we host, methods we are developing, and what we publish.</p>
-  </div>
-  <ol class="nlist">
-    {%- for note in featured %}
-    {{ noteRow(note) }}
-    {%- endfor %}
-  </ol>
-  <p class="after"><a class="tl" href="/notes/">All notes</a></p>
-</section>
-{%- endif %}
-
-<section class="wrap close" id="contact" aria-labelledby="h-close">
-  <div class="grid">
-    <h2 id="h-close">Talk to us</h2>
-    <p class="say">Most engagements begin with a scoping conversation, before anyone commits to what the work is.</p>
-    <dl class="contact">
-      <div><dt>Write</dt><dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd></div>
-      <div><dt>Call</dt><dd><a href="{{ site.phoneHref }}">{{ site.phone }}</a></dd></div>
-      <div><dt>Visit</dt><dd>{{ site.location }}</dd></div>
-    </dl>
-  </div>
-</section>
+  </section>
+</div>
