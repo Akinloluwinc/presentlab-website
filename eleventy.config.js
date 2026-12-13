@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import site from "./src/_data/site.js";
 import { writeOgCards } from "./src/_og/cards.js";
+import { dispatch } from "./lib/dispatch.js";
 
 const dateFormat = (options) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options });
 const formats = {
@@ -89,6 +90,9 @@ export default function (eleventyConfig) {
     const end = text.indexOf("</p>");
     return end === -1 ? text + block : text.slice(0, end + 4) + block + text.slice(end + 4);
   });
+
+  // Sketches and hand-drawn quote bubbles for notes written as dispatches (lib/dispatch.js).
+  eleventyConfig.addFilter("dispatch", (html) => dispatch(html));
 
   // Labels.
   eleventyConfig.addFilter("practice", (slug) => site.practices.find((p) => p.slug === slug));

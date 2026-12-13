@@ -252,6 +252,38 @@ section{scroll-margin-top:24px}
 .anim figcaption{margin-top:14px;max-width:34em;font-size:16px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
 .anim-toggle{margin-left:.3em;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;
   text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+/* A dispatch: pen sketches and hand-drawn speech bubbles (lib/dispatch.js). */
+.prose .d-fig{margin:2.2em 0}
+.d-fig .sketch{width:100%;max-width:440px;height:auto}
+.d-fig--room .sketch,.d-fig--group .sketch{max-width:none}
+.d-fig figcaption{margin-top:12px;max-width:34em;font-size:16px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+.prose .said{margin:1.9em 0 2.1em;max-width:min(30em,84%)}
+.said--left{margin-right:auto}
+.said--right{margin-left:auto}
+.prose .said--big{max-width:34em}
+.bub{position:relative;padding:20px calc(6% + 16px) 26px;margin-bottom:34px}
+.bub + .bub{margin-top:10px}
+.bub-line,.bub-tail{position:absolute;overflow:visible;fill:var(--paper);stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bub-line{inset:0;width:100%;height:100%}
+.bub-tail{top:89%;width:30px;height:30px}
+.bub--left .bub-tail{left:40px}
+.bub--right .bub-tail{right:40px}
+.bub p{position:relative;max-width:none;font-size:19px;line-height:1.48;font-variation-settings:"opsz" 20;text-wrap:pretty}
+.said--big .bub{padding:28px calc(6% + 22px) 34px}
+.said--big .bub p{font-size:clamp(23px,2vw,28px);line-height:1.3;font-weight:500;letter-spacing:-.01em;font-variation-settings:"opsz" 36}
+.said--talk .bub--left{margin-right:16%}
+.said--talk .bub--right{margin-left:16%}
+.bub-who{font-size:13px;line-height:1.4;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);padding:0 28px}
+.said--right:not(.said--talk) .bub-who{text-align:right}
+.entry--dispatch .prose h3{margin-top:2.6em;padding-top:16px;border-top:1px solid var(--rule)}
+@media (max-width:860px){
+  .bub{padding:16px calc(6% + 12px) 22px}
+  .said--big .bub{padding:22px calc(6% + 14px) 28px}
+  .bub p{font-size:18px}
+  .prose .said{max-width:90%}
+  .prose .said--big{max-width:none}
+  .bub-who{padding:0 20px}
+}
 /* On a note page, "More notes" sits on the article grid: facts column, then prose column. */
 @media (min-width:861px){
   .more .n-when{grid-column:1/span 3}
