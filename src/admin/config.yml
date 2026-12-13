@@ -64,7 +64,7 @@ collections:
         hint: The practice this note is filed under.
         options:
           - { label: AI and Digital Transformation, value: ai-digital }
-          - { label: Health Security and Biosecurity, value: health-security }
+          - { label: Health Security, value: health-security }
           - { label: Social and Economic Justice, value: social-economic-justice }
           - { label: Philanthropy Advisory, value: philanthropy }
           - { label: Present Lab as a whole, value: studio }
@@ -189,7 +189,7 @@ collections:
             hint: Optional. Appears under the focus areas.
             buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list]
             editor_components: []
-      - { name: health-security, label: Health Security and Biosecurity, file: src/practices/health-security.md, preview_path: health-security/, fields: *practicefields }
+      - { name: health-security, label: Health Security, file: src/practices/health-security.md, preview_path: health-security/, fields: *practicefields }
       - { name: social-economic-justice, label: Social and Economic Justice, file: src/practices/social-economic-justice.md, preview_path: social-economic-justice/, fields: *practicefields }
       - { name: philanthropy, label: Philanthropy Advisory, file: src/practices/philanthropy.md, preview_path: philanthropy/, fields: *practicefields }
 
@@ -218,7 +218,7 @@ collections:
                 widget: select
                 options:
                   - { label: AI and Digital Transformation, value: ai-digital }
-                  - { label: Health Security and Biosecurity, value: health-security }
+                  - { label: Health Security, value: health-security }
                   - { label: Social and Economic Justice, value: social-economic-justice }
                   - { label: Philanthropy Advisory, value: philanthropy }
               - { label: Show on the home page, name: home, widget: boolean, default: false, required: false, hint: "Turn on to include this assignment in the selected register on the home page." }

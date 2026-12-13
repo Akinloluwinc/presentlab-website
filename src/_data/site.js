@@ -54,7 +54,7 @@ export default {
     },
     {
       slug: "health-security",
-      name: "Health Security and Biosecurity",
+      name: "Health Security",
       shortName: "Health security",
       url: "/health-security/",
     },
