@@ -2,7 +2,7 @@
 export default {
   name: "Present Lab",
   url: "https://presentlab.org",
-  tagline: "Building a world that works for more of us.",
+  tagline: "Building a world that works today for more of us.",
   email: "info@presentlab.org",
   phone: "+234 818 332 7178",
   phoneHref: "tel:+2348183327178",

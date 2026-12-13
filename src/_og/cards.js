@@ -153,7 +153,7 @@ function frame(logoDataUri, kicker, mainNode, footerNode = null) {
 
 function renderCardTree(card, logoDataUri) {
   if (card.kind === "home") {
-    const size = 66;
+    const size = 58;
     return frame(
       logoDataUri,
       "Evidence-led design studio",
@@ -169,7 +169,7 @@ function renderCardTree(card, logoDataUri) {
         el(
           "div",
           { display: "flex", flexDirection: "row", alignItems: "baseline" },
-          inserted("a world that works for more of us", size),
+          inserted("a world that works today for more of us", size),
           textBox(".", { fontSize: size }),
         ),
       ),
