@@ -220,7 +220,8 @@ section{scroll-margin-top:24px}
 .dek{grid-column:1/span 8;margin-top:clamp(20px,2.2vw,28px);font-size:clamp(21px,1.9vw,27px);line-height:1.36;
   font-variation-settings:"opsz" 30;text-wrap:pretty}
 .entry-body{margin-top:clamp(48px,6vw,88px);padding-top:28px;border-top:1px solid var(--ink);align-items:start}
-.facts{grid-column:1/span 3}
+.facts-rail{grid-column:1/span 3}
+.facts-rail--sticky{align-self:stretch}
 .facts div{padding:13px 0 14px;border-bottom:1px solid var(--rule)}
 .facts div:first-child{padding-top:0}
 .facts dt{font-size:15px;line-height:1.4;color:var(--ink-2)}
@@ -230,11 +231,24 @@ section{scroll-margin-top:24px}
 .facts .l2 a{display:inline-block;padding:11px 0;margin:-11px 0}
 .facts .fsize{color:var(--ink-2);white-space:nowrap}
 .facts .tbc{display:block;color:var(--ink-2)}
-.prose{grid-column:5/span 6;font-size:20px;line-height:1.6;font-variation-settings:"opsz" 20}
+.facts-toc{position:sticky;top:28px;margin-top:32px}
+.facts-toc-h{font-size:17px;line-height:1.3;font-weight:640;letter-spacing:-.008em;color:var(--ink);margin-bottom:16px}
+.facts-toc ol{border-top:1px solid var(--rule)}
+.facts-toc li{border-bottom:1px solid var(--rule)}
+.facts-toc a{position:relative;display:block;padding:11px 4px 11px 18px;font-size:15.5px;line-height:1.36;color:var(--ink-2);
+  text-decoration:none;transition:color .16s var(--ease)}
+.facts-toc a::before{content:"";position:absolute;left:0;top:1.12em;width:8px;height:8px;border-radius:50%;background:var(--signal);
+  opacity:0;transform:scale(.45);transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.facts-toc a.is-current{color:var(--ink);font-weight:620}
+.facts-toc a.is-current::before{opacity:1;transform:scale(1)}
+@media (hover:hover) and (pointer:fine){
+  .facts-toc a:hover{color:var(--ink)}
+}
+.prose{grid-column:5/span 6;font-size:20px;line-height:1.6;font-variation-settings:"opsz" 20;scroll-margin-top:28px}
 .prose > * + *{margin-top:1em}
 .prose p,.prose ul,.prose ol,.prose blockquote{max-width:34em;text-wrap:pretty}
-.prose h2{margin-top:1.8em;font-size:26px;line-height:1.2;font-weight:560;letter-spacing:-.01em;font-variation-settings:"opsz" 36}
-.prose h3{margin-top:1.6em;font-size:21px;line-height:1.3;font-weight:600}
+.prose h2{margin-top:1.8em;font-size:26px;line-height:1.2;font-weight:560;letter-spacing:-.01em;font-variation-settings:"opsz" 36;scroll-margin-top:28px}
+.prose h3{margin-top:1.6em;font-size:21px;line-height:1.3;font-weight:600;scroll-margin-top:28px}
 .prose ul,.prose ol{padding-left:1.15em}
 .prose ul{list-style:disc}
 .prose ol{list-style:decimal}
@@ -246,6 +260,42 @@ section{scroll-margin-top:24px}
 .prose hr{border:0;border-top:1px solid var(--rule);margin:2em 0}
 .prose .filed{max-width:none;margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);font-size:16px;line-height:1.5;color:var(--ink-2)}
 .filed a{color:var(--ink)}
+
+/* ---------- Illustrated dispatches: header sketch, chapter openers, hand-drawn quote bubbles ---------- */
+.entry--sketched h1{grid-column:1/span 9}
+.entry-sketch{grid-column:10/span 3;grid-row:2;align-self:end;justify-self:end;width:100%;max-width:288px}
+.entry--sketched .prose h3{margin-top:2em;font-size:23px;line-height:1.24;font-weight:560;letter-spacing:-.008em;font-variation-settings:"opsz" 30}
+.prose .dispatch-q{margin:1.7em 0 1.4em;font-size:clamp(21px,1.75vw,25px);line-height:1.38;font-style:italic;color:var(--ink);
+  font-variation-settings:"opsz" 30;max-width:30em}
+.prose .draft-note{font-style:italic;color:var(--ink-2);padding:14px 18px;border:1px dashed var(--rule);max-width:32em}
+.prose .chapter{display:grid;grid-template-columns:minmax(0,1fr) clamp(138px,26%,188px);column-gap:clamp(20px,2.5vw,32px);align-items:end;
+  margin-top:clamp(56px,6vw,84px);margin-bottom:1.35em;padding-top:clamp(22px,2.6vw,32px);border-top:1px solid var(--ink);scroll-margin-top:28px}
+.prose .chapter .chapter-h{margin-top:0;font-size:clamp(28px,2.6vw,38px);line-height:1.1;font-weight:460;letter-spacing:-.018em;
+  font-variation-settings:"opsz" 48;text-wrap:balance}
+.chapter-art{width:100%;align-self:end}
+.chapter-sketch{width:100%;height:auto}
+.prose .qb{max-width:31em;margin:2.1em 0 2.6em}
+.prose .qb--lead{margin-top:.15em;margin-bottom:2.4em;max-width:32em}
+.prose .qb--right{margin-left:auto;max-width:30em}
+.prose .qb--reply{margin-top:1.3em;margin-bottom:2.4em;margin-left:auto;max-width:28.5em}
+.prose .qb--chorus{width:fit-content;min-width:min(14.5em,100%);max-width:24em;margin:2.1em auto 2.6em;text-align:center}
+.qb-box{position:relative;padding:clamp(22px,2.3vw,30px) clamp(24px,2.7vw,36px)}
+.qb--reply .qb-box{padding:clamp(18px,1.9vw,24px) clamp(20px,2.3vw,30px)}
+.qb--chorus .qb-box{padding:clamp(20px,2.1vw,26px) clamp(32px,3.2vw,44px)}
+.qb-svg{position:absolute;top:-10px;left:-10px;width:calc(100% + 20px);height:calc(100% + 36px);overflow:visible;pointer-events:none;z-index:0}
+.qb-path{fill:#FCFCF9;stroke:var(--ink);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.qb--reply .qb-path{fill:var(--paper);stroke-width:1.4}
+.prose .qb blockquote{position:relative;z-index:1;padding-left:0;margin:0;max-width:none;font-size:clamp(21px,1.8vw,25px);line-height:1.34;
+  font-style:italic;font-weight:420;letter-spacing:-.01em;font-variation-settings:"opsz" 36;color:var(--ink);text-wrap:pretty}
+.prose .qb--lead blockquote{font-size:clamp(23px,2.05vw,28px);line-height:1.28}
+.prose .qb--reply blockquote{font-size:clamp(18.5px,1.5vw,21px);line-height:1.44;color:var(--ink-2)}
+.prose .qb--chorus blockquote{font-size:clamp(24px,2.2vw,30px);line-height:1.2;font-weight:460}
+.qb-credit{margin-top:18px;padding-left:64px;font-size:15px;line-height:1.4;font-style:normal;color:var(--ink-2)}
+.prose .dispatch-join{max-width:none;margin-top:clamp(44px,5vw,64px);padding-top:clamp(24px,2.8vw,32px);border-top:1px solid var(--ink);scroll-margin-top:28px}
+.dispatch-join p{font-size:clamp(21px,1.8vw,25px);line-height:1.35;font-variation-settings:"opsz" 30;color:var(--ink)}
+.dispatch-join-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:20px}
+.prose .dispatch-join-actions .btn{text-decoration:none}
+
 /* A looping animation in a note, after the first paragraph (partials/animation.njk). */
 .prose .anim{margin:2em 0}
 .anim video{display:block;width:100%;height:auto;background:var(--paper)}
@@ -397,8 +447,10 @@ section{scroll-margin-top:24px}
   .brand img{height:24px}
 
   .hero-foot,.lead,.actions,.opener h2,.opener p,.pedit,.pbody,.method-text,.method-note,.question blockquote,.question figcaption,
-  .people p,.close h2,.close .say,.contact div,.phead .lead,.filter,.entry h1,.dek,.facts,.prose,.pp-edit,.pp-lead,.focus h3,.focus p,.pp-more .prose,
+  .people p,.close h2,.close .say,.contact div,.phead .lead,.filter,.entry h1,.entry--sketched h1,.dek,.facts-rail,.facts,.prose,.pp-edit,.pp-lead,.focus h3,.focus p,.pp-more .prose,
   .f-brand,.f-prac,.f-studio,.f-legal{grid-column:1/-1}
+  .entry-sketch{grid-column:1/-1;grid-row:auto;justify-self:start;max-width:236px;margin-top:20px}
+  .facts-rail--sticky{position:static}
   .hero-foot{grid-template-columns:1fr}
   .prac{row-gap:14px}
   .pp-head{row-gap:16px}
@@ -438,13 +490,21 @@ section{scroll-margin-top:24px}
   .yr h2{position:static;padding:18px 0 4px;font-size:30px}
   .yr .nlist{display:block}
 
-  .facts{margin-bottom:36px}
+  .facts-rail{margin-bottom:36px}
   .facts div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);column-gap:12px;padding:12px 0}
   .facts div:first-child{padding-top:0}
   .facts dd{margin-top:0;font-size:17px}
+  .facts-toc{position:static;margin-top:24px}
+  .facts-toc a{padding:11px 4px 11px 18px}
   .prose{font-size:18px}
   .prose h2{font-size:23px}
-  .prose h3{font-size:19px}
+  .prose h3,.entry--sketched .prose h3{font-size:20px}
+  .prose .chapter{grid-template-columns:1fr;row-gap:16px;margin-top:44px;padding-top:20px}
+  .prose .chapter .chapter-h{font-size:28px}
+  .chapter-art{max-width:164px}
+  .prose .qb,.prose .qb--right,.prose .qb--reply,.prose .qb--lead{max-width:100%;margin:1.8em 0 2.3em}
+  .prose .qb--chorus{margin:1.8em auto 2.3em}
+  .qb-credit{padding-left:52px}
   .prose .filed{margin-top:36px}
   .crumb a{display:inline-block;padding:9px 0;margin:-9px 0}
   .pbody h3 a{display:inline-block;padding:9px 0;margin:-9px 0}
@@ -501,16 +561,16 @@ section{scroll-margin-top:24px}
 @media print{
   :root{--m:0px}
   body{font-size:11.5pt;line-height:1.5;color:#000;background:#fff}
-  .skip,.nav,.menu,.actions,.filter,.more,.ask,.f-nav,.anim-toggle,.film-tri,.cutaway-overlay,.adv{display:none!important}
+  .skip,.nav,.menu,.actions,.filter,.more,.ask,.f-nav,.anim-toggle,.film-tri,.cutaway-overlay,.adv,.facts-toc{display:none!important}
   .hero del,.hero ins{animation:none!important}
   .top{padding:0 0 14pt;border-bottom:1pt solid #000}
   .hero,.phead,.entry{padding-top:18pt;padding-bottom:18pt}
   .sec,.close{padding-top:24pt}
-  .yr h2{position:static}
+  .yr h2,.facts-rail--sticky{position:static}
   .question{background:none;color:#000;margin-top:24pt;border-top:1pt solid #000;border-bottom:1pt solid #000}
   .question .wrap{padding-top:18pt;padding-bottom:18pt}
   .question figcaption{color:var(--ink-2)}
-  .prac,.note,.focus li,.facts div,figure,tr{break-inside:avoid}
+  .prac,.note,.focus li,.facts div,figure,.chapter,tr{break-inside:avoid}
   h1,h2,h3{break-after:avoid}
   .foot{padding-top:18pt;padding-bottom:0}
 }

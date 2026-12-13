@@ -1,0 +1,117 @@
+{#- Hand-drawn ink pen sketches for long-form dispatches, drawn in the exact same
+    language as partials/sketch.njk: black ink lines through a subtle wobble filter,
+    dashed lines for missing or travelling detail, and one signal-green dot. -#}
+{%- macro dispatchSketch(name, cls="") -%}
+<svg class="sketch {{ cls }}" viewBox="{{ '0 0 246 132' if name == 'puff-rebar-eden' else '0 0 200 140' }}" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="dwob-{{ name }}" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="{{ '.026' if name == 'puff-rebar-eden' else '.035' }}" numOctaves="2" seed="{{ {'puff-rebar-eden': 11, 'missing-hooks': 13, 'footnote-check': 17, 'sleeping-moon': 23, 'empty-chair': 29, 'abuja-skyline': 31}[name] or 19 }}"/>
+      <feDisplacementMap in="SourceGraphic" scale="{{ '1.4' if name == 'puff-rebar-eden' else '2.2' }}"/>
+    </filter>
+  </defs>
+  <g class="sk-ink" filter="url(#dwob-{{ name }})">
+  {%- if name == "puff-rebar-eden" %}
+    {#- Three objects on one baseline: a bowl of puff-puff, ribbed rebar with its dashed missing hook, and the wrought-iron gates of Eden. -#}
+    <path d="M12 116 L234 116"/>
+    {#- Left: shallow bowl of puff-puff with gentle steam curls. -#}
+    <path d="M20 95 Q 45 99 70 95"/>
+    <path d="M20 95 Q 24 114 35 116 L55 116 Q 66 114 70 95"/>
+    <circle cx="45" cy="89" r="8"/>
+    <path d="M25 94 A 7.5 7.5 0 1 1 38 85"/>
+    <path d="M52 85 A 7.5 7.5 0 1 1 65 94"/>
+    <path d="M32 82 A 7.5 7 0 1 1 45 75"/>
+    <path d="M45 76 A 7.5 7 0 1 1 58 82"/>
+    <path d="M39 64 Q 35 58 39 52 Q 43 46 40 41"/>
+    <path d="M51 62 Q 55 56 51 50 Q 47 44 50 39"/>
+    {#- Centre: ribbed steel rebar leaning up, its missing 180-degree anchorage hook sketched in dashes. -#}
+    <path d="M84 111 L124 57 M91 116 L131 62"/>
+    <path d="M84 111 Q 85 117 91 116"/>
+    <path d="M90 103 L97 108 M96 95 L103 100 M102 87 L109 92 M107 79 L114 84 M113 71 L120 76 M119 63 L126 68"/>
+    <path d="M131 62 Q 145 44 131 33 Q 116 23 104 38 L96 48" stroke-dasharray="3 4.5"/>
+    <path d="M124 57 Q 134 45 125 39 Q 117 34 110 43 L103 52" stroke-dasharray="3 4.5"/>
+    {#- Right: stone gateposts, arched wrought-iron double gates, and garden foliage beyond. -#}
+    <path d="M154 116 L154 52 L163 52 L163 116 M152 52 L165 52 L165 48 L152 48 Z"/>
+    <path d="M219 116 L219 52 L228 52 L228 116 M217 52 L230 52 L230 48 L217 48 Z"/>
+    <path d="M158.5 48 Q 191 16 223.5 48"/>
+    <path d="M166 64 Q 178 55 189 52 L189 116 M216 64 Q 204 55 193 52 L193 116"/>
+    <path d="M166 78 L189 78 M193 78 L216 78 M166 104 L189 104 M193 104 L216 104"/>
+    <path d="M174 60 L174 116 M182 55 L182 116 M200 55 L200 116 M208 60 L208 116"/>
+    <path d="M187 86 L187 92 M195 86 L195 92"/>
+    {#- Soft garden canopy peeking behind the arch on the right. -#}
+    <path d="M177 44 Q 182 32 194 34 Q 201 25 213 31 Q 222 36 218 46" stroke-dasharray="2.5 4"/>
+  {%- elif name == "missing-hooks" %}
+    {#- A ribbed steel rebar bar under a magnifying glass, its missing anchorage hook sketched in dashes. -#}
+    <path d="M18 110 L114 64 M23 120 L119 74"/>
+    <path d="M18 110 Q 13 116 23 120"/>
+    <path d="M30 104 L35 114 M44 97 L49 107 M58 91 L63 101 M72 84 L77 94 M86 77 L91 87 M100 71 L105 81"/>
+    <path d="M114 64 Q 140 52 138 35 Q 136 22 119 25 Q 106 27 104 42" stroke-dasharray="3.5 5"/>
+    <path d="M119 74 Q 150 59 147 36 Q 145 14 119 16" stroke-dasharray="3.5 5"/>
+    <circle cx="122" cy="48" r="32"/>
+    <circle cx="122" cy="48" r="27"/>
+    <path d="M101 38 Q 108 28 121 27"/>
+    <path d="M144 71 L172 101 Q 177 106 171 111 Q 166 115 161 110 L135 79"/>
+  {%- elif name == "footnote-check" %}
+    {#- A draft page with a struck-through footnote [1], checked against an open book in the margin. -#}
+    <path d="M28 18 L106 16 L112 122 L32 124 Z"/>
+    <path d="M106 23 L115 24 L119 127 L41 129"/>
+    <path d="M42 33 L82 32 M42 46 L96 45 M42 56 L92 55 M42 66 L98 65 M42 76 L76 75"/>
+    <path d="M42 91 L64 90.5"/>
+    <path d="M47 101 L43 101 L43 113 L47 113 M51 104 L53 102 L53 113 M50.5 113 L55.5 113 M59 101 L63 101 L63 113 L59 113"/>
+    <path d="M69 107 L101 106"/>
+    <path d="M71 112 L99 102"/>
+    <path d="M105 106 Q 132 104 142 82" stroke-dasharray="2.5 5"/>
+    <path d="M137 86 L142 82 L145 88"/>
+    <path d="M156 76 Q 142 71 128 74 L132 42 Q 144 39 156 46 Z"/>
+    <path d="M156 76 Q 170 71 184 74 L180 42 Q 168 39 156 46 Z"/>
+    <path d="M137 52 L149 51 M136 60 L148 59 M162 52 L175 51 M163 60 L175 59"/>
+  {%- elif name == "sleeping-moon" %}
+    {#- A crescent moon and drifting sleep above an open notebook left at its first line. -#}
+    <path d="M22 122 L178 122"/>
+    <path d="M96 118 Q 74 112 46 116 L54 99 Q 77 95 96 103 Z"/>
+    <path d="M96 118 Q 118 112 146 116 L138 99 Q 115 95 96 103 Z"/>
+    <path d="M60 106 L78 105"/>
+    <path d="M152 117 L172 106"/>
+    <path d="M100 22 A 31 31 0 1 0 112 76 A 23 23 0 1 1 100 22 Z"/>
+    <path d="M119 56 L127 56 L119 64 L127 64"/>
+    <path d="M132 41 L143 41 L132 52 L143 52"/>
+    <path d="M148 22 L162 22 L148 36 L162 36"/>
+    <path d="M36 56 Q 48 26 78 20" stroke-dasharray="2 5"/>
+    <path d="M44 32 L44 40 M40 36 L48 36 M168 68 L168 74 M165 71 L171 71"/>
+  {%- elif name == "empty-chair" %}
+    {#- An empty chair with a hanging tag beside a ladder whose bottom rungs have dissolved. -#}
+    <path d="M18 126 L184 126"/>
+    <path d="M44 42 Q 68 36 92 42 L90 66 Q 68 70 46 66 Z"/>
+    <path d="M53 67 L53 84 M83 67 L83 84"/>
+    <path d="M44 84 L92 84 L100 96 L36 96 Z"/>
+    <path d="M40 96 L36 126 M96 96 L100 126 M50 96 L48 122 M86 96 L88 122"/>
+    <path d="M93 92 Q 102 95 104 102"/>
+    <path d="M97 102 L122 100 L124 114 L99 116 Z"/>
+    <path d="M109 107 L118 106.5 M109 111 L115 110.5"/>
+    <path d="M149 20 L138 88 M172 20 L161 88"/>
+    <path d="M138 88 L131 126 M161 88 L154 126" stroke-dasharray="3 5"/>
+    <path d="M147 34 L170 34 M144 51 L167 51 M141 68 L164 68 M138 85 L161 85"/>
+    <path d="M135 102 L158 102 M132 117 L155 117" stroke-dasharray="2.5 4.5"/>
+  {%- else %}
+    {#- The Abuja skyline: Aso Rock, the National Mosque, low office blocks and an outward signal arc. -#}
+    <path d="M14 122 L186 122"/>
+    <path d="M26 130 L174 130" stroke-dasharray="10 8"/>
+    <path d="M18 96 Q 42 42 74 44 Q 98 46 130 74 Q 152 88 182 95"/>
+    <path d="M79 122 L79 96 Q 79 73 98 65 Q 117 73 117 96 L117 122"/>
+    <path d="M98 65 L98 55"/>
+    <path d="M64 122 L67 44 L71 44 L73 122 M64 60 L74 60 M69 44 L69 36"/>
+    <path d="M123 122 L125 44 L129 44 L132 122 M122 60 L132 60 M127 44 L127 36"/>
+    <path d="M24 122 L24 94 L44 94 L44 122 M44 122 L44 86 L60 86 L60 122"/>
+    <path d="M30 102 L38 102 M30 110 L38 110 M50 95 L55 95 M50 104 L55 104 M50 112 L55 112"/>
+    <path d="M136 122 L136 82 L156 82 L156 122 M156 122 L156 96 L176 96 L176 122"/>
+    <path d="M142 91 L150 91 M142 100 L150 100 M142 109 L150 109 M162 104 L170 104 M162 112 L170 112"/>
+    <path d="M146 80 Q 158 56 178 44" stroke-dasharray="2.5 5"/>
+  {%- endif %}
+  </g>
+  {%- if name == "puff-rebar-eden" %}<circle class="sk-dot" cx="205" cy="39" r="4.6"/>
+  {%- elif name == "missing-hooks" %}<circle class="sk-dot" cx="129" cy="28" r="4.8"/>
+  {%- elif name == "footnote-check" %}<circle class="sk-dot" cx="169" cy="52" r="4.5"/>
+  {%- elif name == "sleeping-moon" %}<circle class="sk-dot" cx="111" cy="44" r="4.5"/>
+  {%- elif name == "empty-chair" %}<circle class="sk-dot" cx="103" cy="109" r="3.6"/>
+  {%- else %}<circle class="sk-dot" cx="150" cy="36" r="6"/>{% endif %}
+</svg>
+{%- endmacro -%}

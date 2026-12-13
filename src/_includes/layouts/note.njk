@@ -3,6 +3,7 @@ layout: layouts/base.njk
 ---
 {%- from "partials/note-row.njk" import noteRow -%}
 {%- from "partials/film.njk" import film -%}
+{%- from "partials/dispatch-sketch.njk" import dispatchSketch -%}
 {%- set shownFilms = films | filmsToShow(site.preview) -%}
 {%- set practiceInfo = practice | practice -%}
 {%- set typeName = type | typeLabel -%}
@@ -11,10 +12,25 @@ layout: layouts/base.njk
 {%- set animationFigure %}{% include "partials/animation.njk" %}{% endset -%}
 {%- set content = content | afterFirstParagraph(animationFigure) -%}
 {%- endif %}
-<article class="wrap entry" aria-labelledby="h-entry">
+{%- if sections and sections.length -%}
+{%- set content = content | addHeadingIds -%}
+{%- endif %}
+{%- if sectionSketches -%}
+{%- for slug, sketchName in sectionSketches -%}
+{%- set sketchMarkup %}{{ dispatchSketch(sketchName, "chapter-sketch") }}{% endset -%}
+{%- set content = content | attachSectionSketch(slug, sketchMarkup) -%}
+{%- endfor -%}
+{%- endif %}
+{%- if quoteBubbles -%}
+{%- set content = content | toQuoteBubbles(bubbleVariants) -%}
+{%- endif %}
+<article class="wrap entry{% if heroSketch %} entry--sketched{% endif %}" aria-labelledby="h-entry">
   <div class="grid">
     <p class="crumb"><a class="tl" href="/notes/">Notes</a><span aria-hidden="true">/</span><em>{{ typeName }}</em></p>
     <h1 id="h-entry">{{ title }}</h1>
+    {%- if heroSketch %}
+    <div class="entry-sketch">{{ dispatchSketch(heroSketch) }}</div>
+    {%- endif %}
     <p class="dek">{{ dek }}</p>
   </div>
   {%- if shownFilms.length %}
@@ -23,6 +39,7 @@ layout: layouts/base.njk
   </div>
   {%- endif %}
   <div class="grid entry-body">
+    <div class="facts-rail{% if sections and sections.length %} facts-rail--sticky{% endif %}">
     <dl class="facts">
       {%- if type == 'event' %}
       <div><dt>When</dt><dd><time datetime="{{ page.date | isoDate }}">{{ page.date | weekday }} {{ page.date | fullDate }}</time>{% if time %}<span class="l2">{{ time }}</span>{% else %}<span class="tbc">Time to follow</span>{% endif %}</dd></div>
@@ -76,7 +93,18 @@ layout: layouts/base.njk
       {%- endif %}
       {%- endif %}
     </dl>
-    <div class="prose">
+    {%- if sections and sections.length %}
+    <nav class="facts-toc" aria-label="In this dispatch" data-toc>
+      <p class="facts-toc-h">In this dispatch</p>
+      <ol>
+        {%- for sec in sections %}
+        <li><a href="#{{ sec.id }}">{{ sec.title }}</a></li>
+        {%- endfor %}
+      </ol>
+    </nav>
+    {%- endif %}
+    </div>
+    <div class="prose"{% if sections and sections.length %} id="{{ sections[0].id }}"{% endif %}>
       {{ content | safe }}
       {%- if shownFilms.length > 1 %}
       {%- set guides = shownFilms.length - 1 %}
@@ -84,6 +112,17 @@ layout: layouts/base.njk
       {%- for f in shownFilms %}{% if not loop.first %}
       {{ film(f, false, "film-" ~ loop.index) }}
       {%- endif %}{% endfor %}
+      {%- endif %}
+      {%- if joinCallout %}
+      <aside class="dispatch-join" id="{{ joinCallout.id or 'the-next-evening' }}" aria-label="Next conversation">
+        <p>{{ joinCallout.text }}</p>
+        <div class="dispatch-join-actions">
+          <a class="btn" href="{{ joinCallout.href }}">{{ joinCallout.label }}</a>
+          {%- if joinCallout.secondaryHref %}
+          <a class="tl" href="{{ joinCallout.secondaryHref }}">{{ joinCallout.secondaryLabel }}</a>
+          {%- endif %}
+        </div>
+      </aside>
       {%- endif %}
       {%- if practiceInfo %}
       <p class="filed">Filed under <a class="tl" href="{{ practiceInfo.url }}">{{ practiceInfo.name }}</a></p>

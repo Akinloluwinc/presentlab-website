@@ -364,3 +364,210 @@
   };
   requestAnimationFrame(step);
 })();
+
+// 8. Hand-drawn quote bubbles on illustrated dispatches: rebuild each SVG path in exact
+//    1:1 CSS pixels using multi-segment freehand Bézier pen curves so strokes feel hand-inked
+//    and stay razor-crisp with zero distortion or subpixel dropout at any viewport width.
+(() => {
+  const bubbles = [...document.querySelectorAll("[data-bubble]")];
+  if (!bubbles.length) return;
+
+  const jitter = (seed, step, amp) => {
+    const x = Math.sin(seed * 12.9898 + step * 78.233) * 43758.5453;
+    return ((x - Math.floor(x)) * 2 - 1) * amp;
+  };
+  const f = (n) => n.toFixed(1);
+
+  // Subdivides a span into organic hand-drawn quadratic segments (~55px each) with gentle perpendicular drift.
+  const handEdge = (ax, ay, bx, by, seed, salt, amp = 1.5) => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len = Math.hypot(dx, dy);
+    if (len < 18) return `L${f(bx)} ${f(by)}`;
+    const segs = Math.max(2, Math.round(len / 56));
+    const nx = -dy / len;
+    const ny = dx / len;
+    const pts = [];
+    for (let i = 0; i <= segs; i += 1) {
+      const t = i / segs;
+      const drift = i === 0 || i === segs ? 0 : jitter(seed, salt + i * 3, amp);
+      pts.push([ax + dx * t + nx * drift, ay + dy * t + ny * drift]);
+    }
+    const cmds = [];
+    for (let i = 0; i < segs; i += 1) {
+      const [px, py] = pts[i];
+      const [qx, qy] = pts[i + 1];
+      const cDrift = jitter(seed, salt + i * 3 + 1, amp * 1.15);
+      const cx = (px + qx) * 0.5 + nx * cDrift;
+      const cy = (py + qy) * 0.5 + ny * cDrift;
+      cmds.push(`Q${f(cx)} ${f(cy)} ${f(qx)} ${f(qy)}`);
+    }
+    return cmds.join(" ");
+  };
+
+  const draw = (fig) => {
+    const box = fig.querySelector(".qb-box");
+    const svg = fig.querySelector(".qb-svg");
+    const path = fig.querySelector(".qb-path");
+    if (!box || !svg || !path) return;
+    const w = Math.round(box.clientWidth);
+    const h = Math.round(box.clientHeight);
+    if (w < 48 || h < 28) return;
+
+    const tail = fig.dataset.tail || "left";
+    const seed = Number(fig.dataset.seed) || 41;
+    const pad = 10;
+    const svgW = w + pad * 2;
+    const svgH = h + pad + 26;
+    const r = Math.min(24, Math.max(14, Math.round(Math.min(w, h) * 0.22)));
+
+    const x0 = pad + 1;
+    const y0 = pad + 1;
+    const x1 = pad + w - 1;
+    const y1 = pad + h - 1;
+
+    // Slight per-corner hand asymmetry so corners feel drawn, not machined.
+    const cTR = jitter(seed, 91, 1.4);
+    const cBR = jitter(seed, 92, 1.4);
+    const cBL = jitter(seed, 93, 1.4);
+    const cTL = jitter(seed, 94, 1.4);
+
+    let bottomSeg = "";
+    if (tail === "right") {
+      const tx2 = Math.max(x0 + r + 36, x1 - Math.max(r + 14, 44));
+      const tx1 = tx2 - 22;
+      const tipX = Math.min(x1 - 2, tx2 + 13);
+      const tipY = y1 + 18;
+      bottomSeg =
+        `${handEdge(x1 - r, y1, tx2, y1, seed, 30, 1.1)} ` +
+        `Q${f(tx2 - 3)} ${f(y1 + 8)} ${f(tipX)} ${f(tipY)} ` +
+        `Q${f(tx1 + 11)} ${f(y1 + 10)} ${f(tx1)} ${f(y1)} ` +
+        handEdge(tx1, y1, x0 + r, y1, seed, 40, 1.5);
+    } else if (tail === "chorus") {
+      const cx = (x0 + x1) * 0.5;
+      const avail = Math.max(24, (x1 - r) - (x0 + r) - 16);
+      const s = Math.min(1, avail / 84);
+      const o2 = 34 * s;
+      const o1 = 20 * s;
+      const m1 = 7 * s;
+      bottomSeg =
+        `${handEdge(x1 - r, y1, cx + o2, y1, seed, 30, 1.2)} ` +
+        `Q${f(cx + o2 + 3 * s)} ${f(y1 + 7)} ${f(cx + o2 + 12 * s)} ${f(y1 + 14)} ` +
+        `Q${f(cx + o1 + 7 * s)} ${f(y1 + 9)} ${f(cx + o1)} ${f(y1)} ` +
+        `L${f(cx + m1)} ${f(y1)} ` +
+        `Q${f(cx + 2)} ${f(y1 + 10)} ${f(cx - 3)} ${f(y1 + 18)} ` +
+        `Q${f(cx - m1 + 2)} ${f(y1 + 9)} ${f(cx - m1)} ${f(y1)} ` +
+        `L${f(cx - o1)} ${f(y1)} ` +
+        `Q${f(cx - o1 - 7 * s)} ${f(y1 + 9)} ${f(cx - o2 - 12 * s)} ${f(y1 + 14)} ` +
+        `Q${f(cx - o2 - 3 * s)} ${f(y1 + 7)} ${f(cx - o2)} ${f(y1)} ` +
+        handEdge(cx - o2, y1, x0 + r, y1, seed, 50, 1.2);
+    } else {
+      const tx1 = Math.min(x1 - r - 36, Math.max(x0 + r + 14, 44));
+      const tx2 = tx1 + 22;
+      const tipX = Math.max(x0 + 2, tx1 - 13);
+      const tipY = y1 + 18;
+      bottomSeg =
+        `${handEdge(x1 - r, y1, tx2, y1, seed, 30, 1.5)} ` +
+        `Q${f(tx2 - 11)} ${f(y1 + 10)} ${f(tipX)} ${f(tipY)} ` +
+        `Q${f(tx1 + 3)} ${f(y1 + 8)} ${f(tx1)} ${f(y1)} ` +
+        handEdge(tx1, y1, x0 + r, y1, seed, 45, 1.1);
+    }
+
+    const d = [
+      `M${f(x0 + r)} ${f(y0)}`,
+      handEdge(x0 + r, y0, x1 - r, y0, seed, 10, 1.5),
+      `Q${f(x1 + 1 + cTR)} ${f(y0 - 0.5)} ${f(x1)} ${f(y0 + r)}`,
+      handEdge(x1, y0 + r, x1, y1 - r, seed, 20, 1.4),
+      `Q${f(x1 + 0.5)} ${f(y1 + 1 + cBR)} ${f(x1 - r)} ${f(y1)}`,
+      bottomSeg,
+      `Q${f(x0 - 0.5 + cBL)} ${f(y1 + 1)} ${f(x0)} ${f(y1 - r)}`,
+      handEdge(x0, y1 - r, x0, y0 + r, seed, 60, 1.4),
+      `Q${f(x0 - 1)} ${f(y0 - 0.5 + cTL)} ${f(x0 + r)} ${f(y0)} Z`,
+    ].join(" ");
+
+    svg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    path.setAttribute("d", d);
+  };
+
+  const drawAll = () => bubbles.forEach(draw);
+  drawAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const fig = entry.target.closest("[data-bubble]");
+        if (fig) draw(fig);
+      }
+    });
+    bubbles.forEach((fig) => {
+      const box = fig.querySelector(".qb-box");
+      if (box) ro.observe(box);
+    });
+  } else {
+    window.addEventListener("resize", drawAll);
+  }
+})();
+
+// 9. Dispatch contents scroller: move the green dot cleanly through each section on scroll.
+(() => {
+  const toc = document.querySelector("[data-toc]");
+  if (!toc) return;
+  const links = [...toc.querySelectorAll("a[href^='#']")];
+  const targets = links
+    .map((a) => ({ link: a, el: document.getElementById(a.getAttribute("href").slice(1)) }))
+    .filter((item) => item.el);
+  if (!targets.length) return;
+
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let currentId = "";
+  const apply = (activeId) => {
+    if (activeId === currentId) return;
+    currentId = activeId;
+    for (const item of targets) {
+      const active = item.el.id === activeId;
+      item.link.classList.toggle("is-current", active);
+      if (active) item.link.setAttribute("aria-current", "location");
+      else item.link.removeAttribute("aria-current");
+    }
+  };
+
+  const update = () => {
+    const line = Math.min(280, window.innerHeight * 0.34);
+    let activeId = targets[0].el.id;
+    for (const item of targets) {
+      if (item.el.getBoundingClientRect().top <= line) activeId = item.el.id;
+    }
+    const last = targets[targets.length - 1];
+    const lastRect = last.el.getBoundingClientRect();
+    if (lastRect.top < window.innerHeight * 0.72 && lastRect.bottom <= window.innerHeight + 60) {
+      activeId = last.el.id;
+    }
+    apply(activeId);
+  };
+
+  links.forEach((a) => {
+    a.addEventListener("click", (event) => {
+      const id = a.getAttribute("href").slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      apply(id);
+      target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      history.replaceState(null, "", `#${id}`);
+    });
+  });
+
+  let raf = 0;
+  const onScroll = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      update();
+    });
+  };
+  update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+})();
+
