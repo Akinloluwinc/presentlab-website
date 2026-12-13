@@ -42,7 +42,11 @@ layout: layouts/base.njk
     <div class="facts-rail{% if sections and sections.length %} facts-rail--sticky{% endif %}">
     <dl class="facts">
       {%- if type == 'event' %}
+      {%- if nextEvening %}
+      <div><dt>When</dt><dd>Next evening: <time datetime="{{ nextEvening.date }}">{{ nextEvening.when }}</time><span class="tbc">{{ nextEvening.note or "Time to follow" }}</span></dd></div>
+      {%- else %}
       <div><dt>When</dt><dd><time datetime="{{ page.date | isoDate }}">{{ page.date | weekday }} {{ page.date | fullDate }}</time>{% if time %}<span class="l2">{{ time }}</span>{% else %}<span class="tbc">Time to follow</span>{% endif %}</dd></div>
+      {%- endif %}
       {%- if place %}
       <div><dt>Where</dt><dd>{{ place }}</dd></div>
       {%- endif %}

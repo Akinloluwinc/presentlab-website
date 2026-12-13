@@ -2,6 +2,12 @@
 // `held: true` hides the Reserve line now that the evening has taken place.
 export default {
   held: true,
+  // Shown under "When" in place of the first evening's date.
+  nextEvening: {
+    date: "2027-01-30",
+    when: "Saturday 30 January 2027",
+    note: "The first evening was on Saturday 5 December 2026",
+  },
   extraFacts: [
     {
       label: "Read about it",
@@ -10,10 +16,10 @@ export default {
       note: "Field notes from the evening",
     },
     {
-      label: "Next evening",
+      label: "Join the next evening",
       href: "mailto:info@presentlab.org?subject=AI%20Evenings%20%E2%80%94%2030%20January%202027",
       linkText: "Join us",
-      note: "Saturday 30 January 2027 · Abuja",
+      note: "Abuja",
     },
   ],
 };
