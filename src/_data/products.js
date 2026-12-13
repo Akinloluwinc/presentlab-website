@@ -10,6 +10,13 @@ export default [
     url: "/notes/simex/",
   },
   {
+    name: "Puff-puff, rebar and the gates of Eden",
+    kind: "Dispatch #01",
+    line: "Field notes from our first AI Evening in Garki, Abuja.",
+    status: "New",
+    url: "/notes/field-notes-from-garki/",
+  },
+  {
     name: "Learning Platform",
     kind: "Coming soon",
     line: "",
