@@ -90,6 +90,85 @@ export default function (eleventyConfig) {
     return end === -1 ? text + block : text.slice(0, end + 4) + block + text.slice(end + 4);
   });
 
+  const headingSlug = (html) =>
+    String(html || "")
+      .replace(/<[^>]+>/g, "")
+      .toLowerCase()
+      .replace(/&[a-z0-9#]+;/gi, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+  // Adds stable id attributes to <h2> and <h3> elements so in-page dispatch scroller links jump cleanly.
+  eleventyConfig.addFilter("addHeadingIds", (html) =>
+    String(html || "").replace(/<(h[23])>([\s\S]*?)<\/\1>/g, (match, tag, inner) => {
+      const slug = headingSlug(inner);
+      return slug ? `<${tag} id="${slug}">${inner}</${tag}>` : match;
+    }),
+  );
+
+  // Pairs a named <h2> in a dispatch with its hand-drawn pen sketch inside a chapter header.
+  eleventyConfig.addFilter("attachSectionSketch", (html, targetSlug, sketchMarkup) =>
+    String(html || "").replace(/<h2(?:\s+id="([^"]+)")?>([\s\S]*?)<\/h2>/g, (match, existingId, inner) => {
+      const slug = existingId || headingSlug(inner);
+      if (slug !== targetSlug) return match;
+      return `<header class="chapter" id="${slug}"><h2 class="chapter-h">${inner}</h2><div class="chapter-art">${sketchMarkup}</div></header>`;
+    }),
+  );
+
+  // Wraps Markdown blockquotes in hand-drawn pen-ink speech bubbles (refined into freehand curves by site.js).
+  eleventyConfig.addFilter("toQuoteBubbles", (html, variants = []) => {
+    let idx = 0;
+    const fallbackPath = (tail) => {
+      if (tail === "right") {
+        return "M38 12 Q165 10 292 13 Q418 11 542 12 Q567 13 568 38 Q570 85 567 132 Q566 155 542 156 L508 156 Q504 167 516 176 Q498 168 486 156 Q370 158 260 155 Q150 158 38 156 Q14 155 14 132 Q12 85 15 38 Q16 13 38 12 Z";
+      }
+      if (tail === "chorus") {
+        return "M38 12 Q165 10 292 13 Q418 11 542 12 Q567 13 568 38 Q570 85 567 132 Q566 155 542 156 L354 156 Q360 166 370 171 Q350 166 336 156 L300 156 Q294 168 286 175 Q284 164 278 156 L242 156 Q226 166 208 171 Q218 164 224 156 L38 156 Q14 155 14 132 Q12 85 15 38 Q16 13 38 12 Z";
+      }
+      return "M38 12 Q165 10 292 13 Q418 11 542 12 Q567 13 568 38 Q570 85 567 132 Q566 155 542 156 L96 156 Q82 167 70 176 Q76 165 72 156 L38 156 Q14 155 14 132 Q12 85 15 38 Q16 13 38 12 Z";
+    };
+
+    return String(html || "").replace(/<blockquote>([\s\S]*?)<\/blockquote>/g, (_, inner) => {
+      const spec = variants[idx] || (idx % 2 === 0 ? "left" : "right");
+      idx += 1;
+      const seed = 37 + idx * 11;
+      let tail = "left";
+      const classes = ["qb"];
+      if (spec.includes("chorus")) {
+        tail = "chorus";
+        classes.push("qb--chorus");
+      } else if (spec.includes("right")) {
+        tail = "right";
+        classes.push("qb--right");
+      } else {
+        tail = "left";
+        classes.push("qb--left");
+      }
+      if (spec.includes("lead")) classes.push("qb--lead");
+      if (spec.includes("reply")) classes.push("qb--reply");
+
+      let body = inner.trim();
+      let credit = "";
+      const creditMatch = body.match(/<p>(?:—|--|&#8212;)\s*([\s\S]*?)<\/p>\s*$/);
+      if (creditMatch) {
+        credit = creditMatch[1].trim();
+        body = body.slice(0, creditMatch.index).trim();
+      }
+
+      return [
+        `<figure class="${classes.join(" ")}" data-bubble data-tail="${tail}" data-seed="${seed}">`,
+        `<div class="qb-box">`,
+        `<svg class="qb-svg" viewBox="0 0 580 186" preserveAspectRatio="none" aria-hidden="true" focusable="false">`,
+        `<path class="qb-path" vector-effect="non-scaling-stroke" d="${fallbackPath(tail)}"/>`,
+        `</svg>`,
+        `<blockquote>${body}</blockquote>`,
+        `</div>`,
+        credit ? `<figcaption class="qb-credit">${credit}</figcaption>` : "",
+        `</figure>`,
+      ].join("");
+    });
+  });
+
   // Labels.
   eleventyConfig.addFilter("practice", (slug) => site.practices.find((p) => p.slug === slug));
   eleventyConfig.addFilter("typeLabel", (type) => site.typeList.find((t) => t.key === type)?.label || type);
