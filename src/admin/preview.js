@@ -8,7 +8,7 @@
   var TYPES = { event: "Event", method: "Method", publication: "Publication" };
   var PRACTICES = {
     "ai-digital": "AI and Digital Transformation",
-    "health-security": "Health Security and Biosecurity",
+    "health-security": "Health Security",
     "social-economic-justice": "Social and Economic Justice",
     philanthropy: "Philanthropy Advisory",
   };
