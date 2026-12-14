@@ -84,7 +84,31 @@ For much of the knowledge work we discussed, the biggest bottleneck was how quic
 
 ## The entry-level ladder erasure
 
-<p class="draft-note">Notes from this part of the conversation — on apprenticeship and entry-level work — are still to follow.</p>
+A development worker pointed out that his projects and budget planning now involved decidedly fewer junior consultants. The ‘jobpocalypse’, often spoken of as something in the far or near future, was already happening. Today.
+
+Remember the 20 slide decks? About a dozen of them were for one project. Nearly identical, with slight differences depending on whom they were meant for. Ordinarily, to produce those documents…
+
+> “I would need an army of young consultants, maybe four of them.”
+
+This time, no one thought to budget for the juniors.
+
+The team was much smaller and the timelines shorter. With the right tool and workflow, most of the friction involved in doing the work was gone, too.
+
+Several rounds of review and red ink. Dividing up work according to each person’s strengths. Comparing notes. Coming back to a meeting to be asked why a chart looked the way it did.
+
+For the management consultant, decades-old approaches to ‘problem solving’ were being turned on their head. Copilot could design, review and produce near-client-ready outputs.
+
+Back to our development worker. If you already had a seat at the table, you could put your years of experience to good use.
+
+> “But if you’re a new person, nobody needs you actually.”
+
+What does this mean for workplace mentoring? A good deal of junior work is tedious. It is arguable that this is precisely how you develop the expertise to spot what’s gone wrong.
+
+The structural engineer could now do without juniors for costing, market surveys, etc. It wasn’t necessarily a cost-efficiency issue. He could do it, as someone put it, *“with peace of mind”*.
+
+Someone joked, *“You can’t remember the last time you had to scold someone.”*
+
+Even as you read this, access to the workforce is shrinking one AI-assisted workflow at a time.
 
 ## An ungoverned roll-out
 
