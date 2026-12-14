@@ -3,7 +3,7 @@
 export default {
   heroSketch: "puff-rebar-eden",
   quoteBubbles: true,
-  bubbleVariants: ["lead-left", "right", "left", "left", "reply-right", "chorus", "right"],
+  bubbleVariants: ["lead-left", "right", "left", "left", "reply-right", "left", "right", "chorus", "right"],
   sectionSketches: {
     "slices-from-the-conversation": "footnote-check",
     "the-accelerating-atrophy-of-agency": "sleeping-moon",
