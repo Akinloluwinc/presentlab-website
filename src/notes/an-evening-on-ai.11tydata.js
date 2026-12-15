@@ -17,7 +17,7 @@ export default {
     },
     {
       label: "Join the next evening",
-      href: "mailto:info@presentlab.org?subject=AI%20Evenings%20%E2%80%94%2030%20January%202027",
+      href: "https://forms.gle/J2Z45Y8PJsuGfC9L7",
       linkText: "Join us",
       note: "Abuja",
     },

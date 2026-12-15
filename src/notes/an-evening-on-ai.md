@@ -11,4 +11,4 @@ The first AI Evening took place on Saturday 5 December 2026 in Abuja. It was Pre
 
 What the room said is written up in [AI Evenings, Dispatch 01](/notes/ai-evenings-dispatch-01/), our field notes from the evening.
 
-The next AI Evening is on Saturday 30 January 2027. You don’t need a technical background. To join us, write to [info@presentlab.org](mailto:info@presentlab.org?subject=AI%20Evenings%20%E2%80%94%2030%20January%202027).
+The next AI Evening is on Saturday 30 January 2027. You don’t need a technical background. To join us, [fill in the short form](https://forms.gle/J2Z45Y8PJsuGfC9L7).

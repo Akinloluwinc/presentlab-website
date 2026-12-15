@@ -34,14 +34,14 @@ export default {
     },
     {
       label: "Next evening",
-      href: "mailto:info@presentlab.org?subject=AI%20Evenings%20%E2%80%94%2030%20January%202027",
+      href: "https://forms.gle/J2Z45Y8PJsuGfC9L7",
       linkText: "Join us",
       note: "Saturday 30 January 2027 · Abuja",
     },
   ],
   joinCallout: {
     text: "Our next conversation happens on Saturday, 30 January 2027.",
-    href: "mailto:info@presentlab.org?subject=AI%20Evenings%20%E2%80%94%2030%20January%202027",
+    href: "https://forms.gle/J2Z45Y8PJsuGfC9L7",
     label: "Join us",
     secondaryHref: "/notes/an-evening-on-ai/",
     secondaryLabel: "About the first evening",
