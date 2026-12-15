@@ -11,7 +11,7 @@ export default {
   extraFacts: [
     {
       label: "Read about it",
-      href: "/notes/field-notes-from-garki/",
+      href: "/notes/ai-evenings-dispatch-01/",
       linkText: "AI Evenings, Dispatch 01",
       note: "Field notes from the evening",
     },

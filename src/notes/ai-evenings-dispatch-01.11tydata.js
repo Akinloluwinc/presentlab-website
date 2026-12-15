@@ -11,7 +11,7 @@ export default {
     "an-ungoverned-roll-out": "abuja-skyline",
   },
   sections: [
-    { id: "field-notes-from-garki", title: "Field notes from Garki" },
+    { id: "the-evening", title: "The evening" },
     { id: "the-room-and-our-approach", title: "The room" },
     { id: "slices-from-the-conversation", title: "Slices from the conversation" },
     { id: "the-nauseating-ai-tell-and-human-judgement", title: "The AI-tell and judgement" },

@@ -3,7 +3,7 @@ type: publication
 title: Puff-puff, rebar and the gates of Eden
 date: 2026-12-13
 practice: ai-digital
-dek: "Field notes from Present Lab’s first AI Evening in Garki, Abuja — what everyday practitioners said about judgement, agency, ungoverned workplace roll-outs and Nigeria’s place in an AI future."
+dek: "Field notes from Present Lab’s first AI Evening in Abuja — what everyday practitioners said about judgement, agency, ungoverned workplace roll-outs and Nigeria’s place in an AI future."
 authors: Present Lab
 ---
 > “Next time I give you this thing, you don’t have to wait for me to tell you.”
