@@ -43,7 +43,5 @@ export default {
     text: "Our next conversation happens on Saturday, 30 January 2027.",
     href: "https://forms.gle/J2Z45Y8PJsuGfC9L7",
     label: "Join us",
-    secondaryHref: "/notes/an-evening-on-ai/",
-    secondaryLabel: "About the first evening",
   },
 };
