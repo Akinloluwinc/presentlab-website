@@ -12,9 +12,9 @@ export default [
   {
     name: "Puff-puff, rebar and the gates of Eden",
     kind: "Dispatch #01",
-    line: "Field notes from our first AI Evening in Garki, Abuja.",
+    line: "Field notes from our first AI Evening in Abuja.",
     status: "New",
-    url: "/notes/field-notes-from-garki/",
+    url: "/notes/ai-evenings-dispatch-01/",
   },
   {
     name: "Learning Platform",

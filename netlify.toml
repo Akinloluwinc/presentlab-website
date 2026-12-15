@@ -53,3 +53,9 @@
   from = "/simex"
   to = "/notes/simex/"
   status = 302
+
+# Dispatch 01's first address named the neighbourhood; the note moved to a plainer one.
+[[redirects]]
+  from = "/notes/field-notes-from-garki/"
+  to = "/notes/ai-evenings-dispatch-01/"
+  status = 301

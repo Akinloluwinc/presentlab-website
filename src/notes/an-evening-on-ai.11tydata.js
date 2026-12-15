@@ -11,13 +11,13 @@ export default {
   extraFacts: [
     {
       label: "Read about it",
-      href: "/notes/field-notes-from-garki/",
+      href: "/notes/ai-evenings-dispatch-01/",
       linkText: "AI Evenings, Dispatch 01",
       note: "Field notes from the evening",
     },
     {
       label: "Join the next evening",
-      href: "mailto:info@presentlab.org?subject=AI%20Evenings%20%E2%80%94%2030%20January%202027",
+      href: "https://forms.gle/J2Z45Y8PJsuGfC9L7",
       linkText: "Join us",
       note: "Abuja",
     },
