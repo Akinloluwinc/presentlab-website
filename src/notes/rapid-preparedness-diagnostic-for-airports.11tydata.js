@@ -17,13 +17,13 @@ export default {
       linkText: "Request via info@presentlab.org",
       note: "Available on request: workbook, printable forms, item anchors and calibration cases",
     },
-    // Uncomment once deposited on Zenodo (Restricted Access for request-gated DOI) or protocols.io:
-    // {
-    //   label: "Archive",
-    //   href: "https://doi.org/10.5281/zenodo.XXXXXXX",
-    //   linkText: "Zenodo record",
-    //   meta: "DOI, access on request",
-    // },
+    {
+      label: "Archive",
+      href: "https://doi.org/10.5281/zenodo.24251615",
+      linkText: "Zenodo record",
+      meta: "DOI",
+      note: "Methodology note, workbook and field forms",
+    },
     {
       label: "Partner brief",
       file: "/assets/uploads/present-lab-airport-diagnostic-partner-brief-v1.0.pdf",
