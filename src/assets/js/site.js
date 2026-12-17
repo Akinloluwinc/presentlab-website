@@ -571,3 +571,56 @@
   window.addEventListener("resize", onScroll, { passive: true });
 })();
 
+// 10. Practice sketches (partials/sketch.njk). Their small loops are set in site.css; this runs them
+//     on a slow clock, about 15 drawings a second as in hand-drawn animation, instead of at every
+//     screen refresh. Each drawing of a filtered sketch costs a layout and a repaint, so this keeps
+//     them light on older phones. The clock stops while no sketch is on screen or the tab is hidden,
+//     and picks up where it left off. Without this script the loops run at the browser's own pace.
+(() => {
+  const sketches = [...document.querySelectorAll("svg.sketch[data-sketch]")];
+  if (!sketches.length || !document.getAnimations || !("IntersectionObserver" in window)) return;
+  const frame = 1000 / 15;
+  const onScreen = new Set();
+  let anims = [];
+  let clock = 0;
+  let last = 0;
+  let timer = 0;
+
+  // The loops only exist for readers who have not asked for less motion (a media query in site.css)
+  // and are switched off for print, so collect them again after either changes.
+  const collect = () => {
+    anims = document.getAnimations().filter((a) => sketches.some((s) => s.contains(a.effect?.target)));
+    if (anims.length && !clock) clock = anims[0].currentTime || 0;
+    anims.forEach((a) => a.pause());
+  };
+  const live = () => anims.length > 0 && onScreen.size > 0 && !document.hidden;
+  const step = () => {
+    const now = performance.now();
+    clock += Math.min(now - last, 250);
+    last = now;
+    for (const a of anims) if (a.playState !== "idle") a.currentTime = clock;
+    timer = live() ? setTimeout(step, frame) : 0;
+  };
+  const wake = () => {
+    if (timer || !live()) return;
+    last = performance.now();
+    timer = setTimeout(step, frame);
+  };
+
+  collect();
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) onScreen.add(entry.target);
+      else onScreen.delete(entry.target);
+    }
+    wake();
+  });
+  sketches.forEach((sketch) => observer.observe(sketch));
+  document.addEventListener("visibilitychange", wake);
+  const restart = () => {
+    collect();
+    wake();
+  };
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", restart);
+  window.addEventListener("afterprint", restart);
+})();

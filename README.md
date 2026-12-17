@@ -19,6 +19,7 @@ Netlify, with a notes editor at `/admin/` ([Decap CMS](https://decapcms.org/)).
 | Notes (events, methods, publications), one file each | `src/notes/*.md` |
 | Notes list and the Events, Methods, Publications views | `src/notes.njk`, `src/notes-by-type.njk` |
 | Practice pages, one file each | `src/practices/*.md` (file name = address, e.g. `health-security.md` → `/health-security/`) |
+| Practice sketches (home page boxes and the top of each practice page) and their small motion | the drawings in `src/_includes/partials/sketch.njk`; the motion under "Practice sketches" in `src/assets/css/site.css` (an 18-second round, off for readers who ask for less motion); the slow clock that runs it in section 10 of `src/assets/js/site.js` |
 | Register of work (home selection and practice pages) | `src/_data/work.json`, `src/_includes/partials/work-table.njk` |
 | Page layouts and the note row | `src/_includes/` |
 | Names, contact details, navigation, practice names and addresses | `src/_data/site.js` |
