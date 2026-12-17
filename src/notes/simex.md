@@ -16,35 +16,35 @@ extraFacts:
     linkText: Check a signed exercise record
 films:
   - title: The launch film
-    length: 1 min 57 s
-    video: /assets/uploads/simex-launch-v3.mp4
-    poster: /assets/uploads/simex-launch-v3-poster.jpg
+    length: 2 min 36 s
+    video: /assets/uploads/simex-launch-v4.mp4
+    poster: /assets/uploads/simex-launch-v4-poster.jpg
   - title: "For players, 1: before play"
-    length: 56 s
+    length: 1 min 24 s
     video: /assets/uploads/simex-player-1-before-play.mp4
     poster: /assets/uploads/simex-player-1-before-play-poster.jpg
   - title: "For players, 2: during play"
-    length: 1 min 12 s
+    length: 1 min 29 s
     video: /assets/uploads/simex-player-2-during-play.mp4
     poster: /assets/uploads/simex-player-2-during-play-poster.jpg
   - title: "For players, 3: after play"
-    length: 42 s
+    length: 45 s
     video: /assets/uploads/simex-player-3-after-play.mp4
     poster: /assets/uploads/simex-player-3-after-play-poster.jpg
   - title: "For facilitators, 1: design an exercise"
-    length: 1 min 55 s
+    length: 2 min 18 s
     video: /assets/uploads/simex-facilitator-1-design.mp4
     poster: /assets/uploads/simex-facilitator-1-design-poster.jpg
   - title: "For facilitators, 2: run an exercise"
-    length: 1 min 58 s
+    length: 2 min 56 s
     video: /assets/uploads/simex-facilitator-2-run.mp4
     poster: /assets/uploads/simex-facilitator-2-run-poster.jpg
   - title: "For facilitators, 3: evaluate"
-    length: 1 min 08 s
+    length: 1 min 16 s
     video: /assets/uploads/simex-facilitator-3-evaluate.mp4
     poster: /assets/uploads/simex-facilitator-3-evaluate-poster.jpg
   - title: "For facilitators, 4: from play to the report"
-    length: 1 min 34 s
+    length: 2 min 08 s
     video: /assets/uploads/simex-facilitator-4-report.mp4
     poster: /assets/uploads/simex-facilitator-4-report-poster.jpg
 ---
@@ -100,7 +100,7 @@ An uploaded SOP or plan is read by AI only if the data agreement allows it and t
 
 ## Guides and documentation
 
-The [SIMEX guides](https://simex.presentlab.org/help) are open to everyone. There is a one-page quick start for each role (facilitator, designer, participant and evaluator), a warm-up guide and a participant briefing, all in English and French, a quick start for drills, a guide to the exercise folder, a facilitator handbook, the method handbook with how it maps to WHO, ECDC and US guidance, a glossary that matches the words on screen, a review file for each template, a worked airport exercise from design to final report, and release notes listing every change. The method is at version 0.7, which makes the warm-up part of the method and keeps players’ readiness and problems with the tool apart from the evidence. The films were made in early December 2026, before the warm-up, uploads, French screens, start page and exercise folder were added.
+The [SIMEX guides](https://simex.presentlab.org/help) are open to everyone. There is a one-page quick start for each role (facilitator, designer, participant and evaluator), a warm-up guide and a participant briefing, all in English and French, a quick start for drills, a guide to the exercise folder, a facilitator handbook, the method handbook with how it maps to WHO, ECDC and US guidance, a glossary that matches the words on screen, a review file for each template, a worked airport exercise from design to final report, and release notes listing every change. The method is at version 0.7, which makes the warm-up part of the method and keeps players’ readiness and problems with the tool apart from the evidence. The films show the screens as they were on 17 December 2026, with English narration.
 
 ## What it is not
 
