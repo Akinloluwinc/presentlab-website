@@ -10,6 +10,7 @@ eleventyExcludeFromCollections: true
 > {{ site.description | safe }}
 
 {{ site.tagline | safe }} {{ site.legal | safe }} Contact: {{ site.email }}, {{ site.phone }}.
+{%- if site.profiles.length %} Elsewhere: {{ site.profiles | join(', ') }}.{% endif %}
 
 ## Practices
 

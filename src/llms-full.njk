@@ -9,7 +9,7 @@ eleventyExcludeFromCollections: true
 
 > {{ site.description | safe }}
 
-{{ site.tagline | safe }} {{ site.legal | safe }} Based in {{ site.location | safe }}. Contact: {{ site.email }}, {{ site.phone }}. Each section below starts with the address of the page it comes from.
+{{ site.tagline | safe }} {{ site.legal | safe }} Based in {{ site.location | safe }}. Contact: {{ site.email }}, {{ site.phone }}.{% if site.profiles.length %} Elsewhere: {{ site.profiles | join(', ') }}.{% endif %} Each section below starts with the address of the page it comes from.
 
 ## Practices
 {% for item in collections.practices %}
