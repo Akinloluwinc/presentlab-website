@@ -46,7 +46,9 @@ export default {
   // channel, Wikidata item and so on. Every page's schema.org data lists them as the same
   // organisation ("sameAs"), which tells search engines and AI assistants that they and this
   // site are one Present Lab, and not another organisation with a similar name.
-  profiles: [],
+  profiles: [
+    "https://www.linkedin.com/company/106882253/",
+  ],
 
   // True everywhere except the live site (Netlify sets CONTEXT=production for presentlab.org).
   // Deploy previews use it to show what a page will look like before every link is in place.
