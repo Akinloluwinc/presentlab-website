@@ -9,8 +9,9 @@ eleventyExcludeFromCollections: true
 
 > {{ site.description | safe }}
 
-{{ site.tagline | safe }} {{ site.legal | safe }} Contact: {{ site.email }}, {{ site.phone }}.
-{%- if site.profiles.length %} Elsewhere: {{ site.profiles | join(', ') }}.{% endif %}
+{{ site.tagline | safe }} {{ site.legal | safe }} Based in {{ site.location | safe }}; working across {{ site.areaServed | join(', ') | safe }}. Contact: {{ site.email }}, {{ site.phone }}.{% if site.profiles.length %} Elsewhere: {{ site.profiles | join(', ') }}.{% endif %}
+
+Every page below is also available as plain Markdown via `Accept: text/markdown` or at its `.md` address (for example, {{ site.url }}/about.md and {{ site.url }}/notes/simex.md).
 
 ## Practices
 
@@ -18,23 +19,23 @@ eleventyExcludeFromCollections: true
 - [{{ item.data.info.name | safe }}]({{ site.url }}{{ item.url }}): {{ item.data.lead | safe }}
 {% endfor %}
 ## Flagship work
-{% for item in products -%}
-{%- if item.soon %}
-- {{ item.name | safe }} (coming soon){% if item.line %}: {{ item.line | safe }}{% endif %}
-{%- else %}
-- [{{ item.name | safe }}]({% if item.url.startsWith('/') %}{{ site.url }}{% endif %}{{ item.url }}) ({{ item.kind | safe }}{% if item.status %}, {{ item.status | lower | safe }}{% endif %}): {{ item.line | safe }}
-{%- endif %}
-{%- endfor %}
 
+{% for item in products -%}
+{% if item.soon -%}
+- {{ item.name | safe }} (coming soon){% if item.line %}: {{ item.line | safe }}{% endif %}
+{% else -%}
+- [{{ item.name | safe }}]({% if item.url.startsWith('/') %}{{ site.url }}{% endif %}{{ item.url }}) ({{ item.kind | safe }}{% if item.status %}, {{ item.status | lower | safe }}{% endif %}): {{ item.line | safe }}
+{% endif -%}
+{% endfor %}
 ## Notes
 
 Events Present Lab hosts, methods it is developing, and what it publishes, newest first.
 
 {% for note in collections.notes -%}
-- [{{ note.data.title | safe }}]({{ site.url }}{{ note.url }}) ({{ note.data.type | typeLabel }}, {{ note.date | monthYear }}): {{ note.data.dek | safe }}{% if note.data.app %} Runs at {{ note.data.app }}.{% endif %}
+- [{{ note.data.title | safe }}]({{ site.url }}{{ note.url }}) ({{ note.data.type | typeLabel }}, {{ note.date | monthYear }}): {{ note.data.dek | safe }}{% if note.data.nextEvening %} Next: {{ note.data.nextEvening.when | safe }} ({{ note.data.nextEvening.date }}).{% endif %}{% if note.data.app %} Runs at {{ note.data.app }}.{% endif %}{% if note.data.demo %} Demo: {{ note.data.demo }}.{% endif %}
 {% endfor %}
 ## Optional
 
-- [About Present Lab]({{ site.url }}/about/): the method, selected work and how to get in touch
-- [Practice pages and notes in full]({{ site.url }}/llms-full.txt): the same pages as plain text in one file
+- [About Present Lab]({{ site.url }}/about/): the five-step method, selected work register and contact details ([Markdown]({{ site.url }}/about.md))
+- [Full site in plain text]({{ site.url }}/llms-full.txt): method, practices, work register and notes in one file
 - [Notes feed]({{ site.url }}/notes/feed.xml): every note in full, as an Atom feed

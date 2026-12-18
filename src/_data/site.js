@@ -1,6 +1,7 @@
 // Facts used across the site. Change them here and every page follows.
 export default {
   name: "Present Lab",
+  alternateName: "PresentLab",
   url: "https://presentlab.org",
   tagline: "Building a world that works today for more of us.",
   email: "info@presentlab.org",
@@ -16,8 +17,19 @@ export default {
   description:
     "Present Lab is an evidence-led design studio in Abuja, Nigeria, working with governments, multilateral bodies, foundations and civil society on health security, AI and digital transformation, social and economic justice, and philanthropy.",
 
+  // The five-step method described on /about/, reused in /llms-full.txt and per-page Markdown mirrors.
+  method: {
+    summary:
+      "We understand what is in place and which gaps matter most, design fixes sized to the institution that has to run them, test them before anything is relied on, embed procedures, training and ownership inside the institution, and review on a set date, measuring only what the evidence can support.",
+    note: "We take the five steps in order, and each one leaves the institution with something it keeps.",
+  },
+
   // Where Present Lab is, as written in every page's schema.org data. City only, no street.
   address: { locality: "Abuja", region: "Federal Capital Territory", country: "NG" },
+
+  // Geographic scope and working languages, used in schema.org data and plain-text guides.
+  areaServed: ["Nigeria", "West Africa", "Africa"],
+  languages: ["en", "fr"],
 
   // What Present Lab works on, in the words of the practice pages: schema.org's "knowsAbout",
   // which helps search engines and AI assistants match Present Lab to questions on these subjects.

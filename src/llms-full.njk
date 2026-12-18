@@ -2,52 +2,99 @@
 permalink: /llms-full.txt
 eleventyExcludeFromCollections: true
 ---
-{#- The practice pages and every note as plain text in one file, for AI assistants and agents
-    that read a whole site at once (linked from /llms.txt). Built from the same files as the
-    pages. -#}
-# {{ site.name | safe }}: practice pages and notes in full
+{#- The full site — method, practice pages, work register, flagship work and every note — as plain
+    text in one file, for AI assistants and agents that read a whole site at once (linked from
+    /llms.txt). Built from the same files as the pages. -#}
+# {{ site.name | safe }}: full site in plain text
 
 > {{ site.description | safe }}
 
-{{ site.tagline | safe }} {{ site.legal | safe }} Based in {{ site.location | safe }}. Contact: {{ site.email }}, {{ site.phone }}.{% if site.profiles.length %} Elsewhere: {{ site.profiles | join(', ') }}.{% endif %} Each section below starts with the address of the page it comes from.
+{{ site.tagline | safe }} {{ site.legal | safe }} Based in {{ site.location | safe }}; working across {{ site.areaServed | join(', ') | safe }}. Contact: {{ site.email }}, {{ site.phone }}.{% if site.profiles.length %} Elsewhere: {{ site.profiles | join(', ') }}.{% endif %} Each section below starts with the canonical address of the page it comes from.
+
+## Method
+
+{{ site.url }}/about/#method
+
+{{ site.method.summary | safe }}
+
+{{ site.method.note | safe }}
 
 ## Practices
-{% for item in collections.practices %}
+
+{% for item in collections.practices -%}
 ### {{ item.data.info.name | safe }}
 
 {{ site.url }}{{ item.url }}
 
-{{ item.data.blurb | safe }}
+{{ item.data.ins | safe }}, not {{ item.data.del | lower | safe }}. {{ item.data.blurb | safe }}
 
 {{ item.data.lead | safe }}
 {% if item.data.focus and item.data.focus.length %}
 #### What we focus on
-{% for area in item.data.focus %}
+
+{% for area in item.data.focus -%}
 - {{ area.title | safe }}: {{ area.text | safe }}
-{%- endfor %}
-{% endif %}
-{%- if item.rawInput | trim %}
+{% endfor -%}
+{% endif -%}
+{% if item.rawInput | trim %}
 {{ item.rawInput | asPlainMarkdown(2) | safe }}
 {% endif %}
-{%- endfor %}
+{% endfor -%}
+## Where we’ve worked
+
+{{ site.url }}/about/#work
+
+{% for item in work.items -%}
+{% set prac = item.practice | practice -%}
+- {{ item.where | safe }}{% if item.year %} ({{ item.year }}){% endif %}: {{ item.work | safe }} — with {{ item.with | safe }}{% if prac %} ([{{ prac.name | safe }}]({{ site.url }}{{ prac.url }})){% endif %}
+{% endfor %}
+Findings and procedures belong to the institutions we support. We publish them only with their agreement.
+
+## Flagship work
+
+{% for item in products -%}
+{% if item.soon -%}
+- {{ item.name | safe }} (coming soon){% if item.line %}: {{ item.line | safe }}{% endif %}
+{% else -%}
+- [{{ item.name | safe }}]({% if item.url.startsWith('/') %}{{ site.url }}{% endif %}{{ item.url }}) ({{ item.kind | safe }}{% if item.status %}, {{ item.status | lower | safe }}{% endif %}): {{ item.line | safe }}
+{% endif -%}
+{% endfor %}
 ## Notes
-{% for note in collections.notes %}
-{%- set d = note.data %}
-{%- set filed = d.practice | practice %}
+
+{% for note in collections.notes -%}
+{% set d = note.data -%}
+{% set filed = d.practice | practice -%}
+{% set publishedFilms = d.films | filmsToShow(false) -%}
 ### {{ d.title | safe }}
 
 {{ site.url }}{{ note.url }}
 
 {{ d.type | typeLabel }}
-{%- if d.type == 'event' %} · {{ note.date | weekday }} {{ note.date | fullDate }}{% if d.place %} · {{ d.place | safe }}{% endif %}
+{%- if d.type == 'event' %} · {{ note.date | weekday }} {{ note.date | fullDate }}{% if d.time %} · {{ d.time | safe }}{% endif %}{% if d.place %} · {{ d.place | safe }}{% endif %}{% if d.capacity %} · {{ d.capacity | safe }}{% endif %}{% if d.hosts %} · Hosts: {{ d.hosts | safe }}{% endif %}
 {%- else %} · {{ note.date | monthYear }}{% endif %}
+{%- if d.nextEvening %} · Next evening: {{ d.nextEvening.when | safe }} ({{ d.nextEvening.date }}){% endif %}
 {%- if d.version %} · Version: {{ d.version | safe }}{% endif %}
 {%- if d.authors %} · Authors: {{ d.authors | safe }}{% endif %}
 {%- if d.commissioned_by %} · Commissioned by {{ d.commissioned_by | safe }}{% endif %}
 {%- if d.app %} · Runs at {{ d.app }}{% endif %}
+{%- if d.demo %} · Synthetic demo: {{ d.demo }}{% endif %}
+{%- if d.file %} · PDF: {{ site.url }}{{ d.file }}{% endif %}
+{%- if d.link %} · Online: {{ d.link }}{% endif %}
+{%- if d.reserve and not d.held %} · Reserve: {{ d.reserve | safe }}{% endif %}
 {%- if filed %} · {{ filed.name | safe }}{% endif %}
 
 {{ d.dek | safe }}
+{% if d.extraFacts and d.extraFacts.length %}
+{% for item in d.extraFacts -%}
+- {{ item.label | safe }}: {% if item.file %}[{{ (item.linkText or 'Download the PDF') | safe }}]({{ site.url }}{{ item.file }}){% elif item.href %}[{{ (item.linkText or item.href) | safe }}]({% if item.href.startsWith('/') %}{{ site.url }}{% endif %}{{ item.href }}){% if item.meta %} ({{ item.meta | safe }}){% endif %}{% elif item.text %}{{ item.text | safe }}{% endif %}{% if item.note %} — {{ item.note | safe }}{% endif %}
+{% endfor -%}
+{% endif %}
+{{ note.rawInput | asPlainMarkdown(2) | safe }}
+{% if publishedFilms.length %}
+#### Films
 
-{{ note.rawInput | asPlainMarkdown(2) | striptags(true) | safe }}
+{% for f in publishedFilms -%}
+- {{ f.title | safe }} ({{ f.length | safe }}): {% if f.video %}{{ site.url }}{{ f.video }}{% elif f.url %}{{ f.url }}{% endif %}
+{% endfor -%}
+{% endif %}
 {% endfor %}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,6 +23,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 {%- endif %}
 <link rel="alternate" type="application/atom+xml" title="{{ site.name }} — Notes" href="{{ site.url }}/notes/feed.xml">
+<link rel="alternate" type="text/plain" title="{{ site.name }} — Guide for AI assistants" href="{{ site.url }}/llms.txt">
+{%- set mdAlt = page.url | markdownUrl -%}
+{%- if mdAlt %}
+<link rel="alternate" type="text/markdown" href="{{ site.url }}{{ mdAlt }}">
+{%- endif %}
 {% structuredData %}
 <link rel="icon" type="image/png" href="/assets/logo-mark.png">
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>

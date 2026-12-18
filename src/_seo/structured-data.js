@@ -39,25 +39,67 @@ function clean(value) {
 
 const serviceId = (practice) => `${abs(practice.url)}#service`;
 
+// Verified canonical knowledge-graph URIs for key subjects in site.topics.
+const TOPIC_URIS = {
+  "International Health Regulations (2005)": "https://www.wikidata.org/wiki/Q600315",
+  Biosecurity: "https://en.wikipedia.org/wiki/Biosecurity",
+  "Artificial intelligence in public institutions": "https://www.wikidata.org/wiki/Q11660",
+  "Digital transformation": "https://www.wikidata.org/wiki/Q4252370",
+  "Human-centred service design": "https://www.wikidata.org/wiki/Q19602141",
+  "Philanthropy advisory": "https://en.wikipedia.org/wiki/Philanthropy",
+};
+
+const REGION_PLACE = /^(West Africa|Africa)$/i;
+
+function areaNode(name) {
+  if (!name || /^multi-country$/i.test(name)) return undefined;
+  return { "@type": REGION_PLACE.test(name) ? "Place" : "Country", name };
+}
+
+function knowsAbout(topics) {
+  return (topics || []).map((topic) =>
+    TOPIC_URIS[topic] ? { "@type": "Thing", name: topic, sameAs: TOPIC_URIS[topic] } : topic,
+  );
+}
+
+// "2 min 36 s" or "45 s" -> ISO 8601 duration ("PT2M36S", "PT45S").
+function isoDuration(text) {
+  const s = String(text || "");
+  const h = s.match(/(\d+)\s*h/i)?.[1];
+  const m = s.match(/(\d+)\s*min/i)?.[1];
+  const sec = s.match(/(\d+)\s*s\b/i)?.[1];
+  if (!h && !m && !sec) return undefined;
+  return `PT${h ? `${Number(h)}H` : ""}${m ? `${Number(m)}M` : ""}${sec ? `${Number(sec)}S` : ""}`;
+}
+
 function organization() {
   return {
     "@type": "Organization",
     "@id": ORGANIZATION,
     name: site.name,
+    alternateName: site.alternateName,
     url: abs("/"),
     description: site.description,
     slogan: site.tagline,
-    logo: abs("/assets/logo-mark.png"),
+    logo: { "@type": "ImageObject", url: abs("/assets/logo-mark.png") },
     image: abs("/assets/og/home.png"),
     email: site.email,
     telephone: site.phone,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "inquiries",
+      email: site.email,
+      telephone: site.phone,
+      availableLanguage: site.languages,
+    },
     address: {
       "@type": "PostalAddress",
       addressLocality: site.address.locality,
       addressRegion: site.address.region,
       addressCountry: site.address.country,
     },
-    knowsAbout: site.topics,
+    areaServed: (site.areaServed || []).map(areaNode),
+    knowsAbout: knowsAbout(site.topics),
     sameAs: site.profiles,
     hasOfferCatalog: {
       "@type": "OfferCatalog",
@@ -127,6 +169,24 @@ function licenceUrl(text) {
   return m ? `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/` : undefined;
 }
 
+function videosOf(data, url, published) {
+  const films = (data.films || []).filter((f) => f && f.poster && (f.video || f.url));
+  const subject = data.software?.name || data.title;
+  return films.map((f, i) => ({
+    "@type": "VideoObject",
+    "@id": `${url}#film-${i + 1}`,
+    name: subject ? `${subject} — ${f.title}` : f.title,
+    description: f.length ? `${f.title} (${f.length}) for ${subject || site.name}.` : f.title,
+    thumbnailUrl: abs(f.poster),
+    contentUrl: f.video ? abs(f.video) : undefined,
+    embedUrl: f.url || undefined,
+    duration: isoDuration(f.length),
+    uploadDate: published,
+    publisher: { "@id": ORGANIZATION },
+    inLanguage: "en",
+  }));
+}
+
 function noteGraph(data, url, page, modified) {
   const nodes = [];
   const image = data.ogImage ? abs(data.ogImage) : undefined;
@@ -135,26 +195,39 @@ function noteGraph(data, url, page, modified) {
   const facts = data.extraFacts || [];
   const published = isoDate(page.date);
   const updated = modified && isoDate(modified) > published ? isoDate(modified) : undefined;
+  const videos = videosOf(data, url, published);
+  const videoRefs = videos.length ? videos.map((v) => ({ "@id": v["@id"] })) : undefined;
 
   if (data.type === "event") {
     const series = data.series ? { "@id": `${url}#series` } : undefined;
     const where = data.place ? placeOf(data.place) : undefined;
-    const event = (id, startDate, description) => ({
+    const reserveUrl = /^https?:\/\/\S+$/.test(String(data.reserve || "").trim())
+      ? String(data.reserve).trim()
+      : facts.find(
+          (f) => /join|reserve|register/i.test(`${f.label || ""} ${f.linkText || ""}`) && /^https?:\/\//.test(f.href || ""),
+        )?.href;
+    const registerAction = reserveUrl ? { "@type": "RegisterAction", target: reserveUrl } : undefined;
+    const event = (id, name, startDate, description, allowRegister) => ({
       "@type": "Event",
       "@id": id,
-      name: data.title,
+      name,
       description,
       startDate,
+      eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: data.place ? attendance(data.place) : undefined,
       location: where,
       organizer: { "@id": ORGANIZATION },
       url,
       image,
       superEvent: series,
+      potentialAction: allowRegister ? registerAction : undefined,
     });
-    const events = [event(`${url}#event`, published, data.dek)];
+    const events = [event(`${url}#event`, data.title, published, data.dek, !data.held)];
     if (data.nextEvening?.date) {
-      events.push(event(`${url}#next`, data.nextEvening.date, data.series?.description || data.dek));
+      const nextName = data.series?.name
+        ? `${data.series.name} — ${data.nextEvening.when || data.nextEvening.date}`
+        : data.title;
+      events.push(event(`${url}#next`, nextName, data.nextEvening.date, data.series?.description || data.dek, true));
     }
     if (data.series) {
       nodes.push({
@@ -168,31 +241,37 @@ function noteGraph(data, url, page, modified) {
         subEvent: events.map((e) => ({ "@id": e["@id"] })),
       });
     }
-    nodes.push(...events);
-    return { mainEntity: data.series ? `${url}#series` : events[0]["@id"], nodes };
+    nodes.push(...events, ...videos);
+    return { mainEntity: data.series ? `${url}#series` : events[0]["@id"], nodes, videoRefs };
   }
 
   if (data.app) {
     const software = data.software || {};
-    nodes.push({
-      "@type": "SoftwareApplication",
-      "@id": `${url}#software`,
-      name: software.name || data.title,
-      description: data.dek,
-      url: abs(data.app),
-      applicationCategory: software.category,
-      operatingSystem: "Web browser",
-      inLanguage: software.languages,
-      softwareHelp: software.help ? { "@type": "CreativeWork", url: abs(software.help) } : undefined,
-      screenshot: data.films?.[0]?.poster ? abs(data.films[0].poster) : undefined,
-      creator: { "@id": ORGANIZATION },
-      publisher: { "@id": ORGANIZATION },
-      datePublished: published,
-      dateModified: updated,
-      mainEntityOfPage: { "@id": `${url}#webpage` },
-      about,
-    });
-    return { mainEntity: `${url}#software`, nodes };
+    nodes.push(
+      {
+        "@type": ["WebApplication", "SoftwareApplication"],
+        "@id": `${url}#software`,
+        name: software.name || data.title,
+        description: data.dek,
+        url: abs(data.app),
+        applicationCategory: software.category,
+        operatingSystem: "Web browser",
+        softwareVersion: data.version,
+        isAccessibleForFree: true,
+        featureList: software.features,
+        inLanguage: software.languages,
+        softwareHelp: software.help ? { "@type": "CreativeWork", url: abs(software.help) } : undefined,
+        screenshot: data.films?.[0]?.poster ? abs(data.films[0].poster) : undefined,
+        creator: { "@id": ORGANIZATION },
+        publisher: { "@id": ORGANIZATION },
+        datePublished: published,
+        dateModified: updated,
+        mainEntityOfPage: { "@id": `${url}#webpage` },
+        about,
+      },
+      ...videos,
+    );
+    return { mainEntity: `${url}#software`, nodes, videoRefs };
   }
 
   const doi = facts
@@ -203,30 +282,33 @@ function noteGraph(data, url, page, modified) {
     ? { "@type": "MediaObject", contentUrl: abs(data.file), encodingFormat: "application/pdf" }
     : undefined;
   const articleType = data.type === "method" ? "TechArticle" : data.commissioned_by ? "Report" : "Article";
-  nodes.push({
-    "@type": articleType,
-    "@id": `${url}#article`,
-    headline: data.title,
-    description: data.dek,
-    url,
-    image,
-    datePublished: published,
-    dateModified: updated,
-    author: authorsOf(data.authors),
-    creditText: data.authors,
-    publisher: { "@id": ORGANIZATION },
-    sponsor: data.commissioned_by ? { "@type": "Organization", name: data.commissioned_by } : undefined,
-    version: data.version,
-    license: licence,
-    identifier: doi ? { "@type": "PropertyValue", propertyID: "DOI", value: doi[1] } : undefined,
-    sameAs: doi ? doi[0] : undefined,
-    associatedMedia: file,
-    isAccessibleForFree: true,
-    inLanguage: LANGUAGE,
-    mainEntityOfPage: { "@id": `${url}#webpage` },
-    about,
-  });
-  return { mainEntity: `${url}#article`, nodes };
+  nodes.push(
+    {
+      "@type": articleType,
+      "@id": `${url}#article`,
+      headline: data.title,
+      description: data.dek,
+      url,
+      image,
+      datePublished: published,
+      dateModified: updated,
+      author: authorsOf(data.authors),
+      creditText: data.authors,
+      publisher: { "@id": ORGANIZATION },
+      sponsor: data.commissioned_by ? { "@type": "Organization", name: data.commissioned_by } : undefined,
+      version: data.version,
+      license: licence,
+      identifier: doi ? { "@type": "PropertyValue", propertyID: "DOI", value: doi[1] } : undefined,
+      sameAs: doi ? doi[0] : undefined,
+      associatedMedia: file,
+      isAccessibleForFree: true,
+      inLanguage: LANGUAGE,
+      mainEntityOfPage: { "@id": `${url}#webpage` },
+      about,
+    },
+    ...videos,
+  );
+  return { mainEntity: `${url}#article`, nodes, videoRefs };
 }
 
 export function structuredData(data) {
@@ -259,6 +341,13 @@ export function structuredData(data) {
     graph.push(breadcrumb(url, [[site.name, "/"], ["About", page.url]]));
   } else if (data.section === "practices" && data.info) {
     const practice = data.info;
+    const practiceAreas = [
+      ...new Set(
+        (data.work?.items || [])
+          .filter((w) => w && w.practice === practice.slug && w.where && !/^multi-country$/i.test(w.where))
+          .map((w) => w.where),
+      ),
+    ];
     webpage.mainEntity = { "@id": serviceId(practice) };
     webpage.breadcrumb = { "@id": `${url}#breadcrumb` };
     graph.push(
@@ -270,6 +359,7 @@ export function structuredData(data) {
         description: data.lead,
         url,
         provider: { "@id": ORGANIZATION },
+        areaServed: (practiceAreas.length ? practiceAreas : site.areaServed || []).map(areaNode),
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "What we focus on",
@@ -300,8 +390,9 @@ export function structuredData(data) {
     graph.push(breadcrumb(url, steps));
   } else if (data.section === "notes" && data.type) {
     const kind = site.typeList.find((t) => t.key === data.type);
-    const { mainEntity, nodes } = noteGraph(data, url, page, modified);
+    const { mainEntity, nodes, videoRefs } = noteGraph(data, url, page, modified);
     webpage.mainEntity = { "@id": mainEntity };
+    webpage.video = videoRefs;
     webpage.breadcrumb = { "@id": `${url}#breadcrumb` };
     graph.push(
       ...nodes,

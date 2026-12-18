@@ -2,9 +2,11 @@
 // finished site in _site/, which Netlify publishes.
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
+import products from "./src/_data/products.js";
 import site from "./src/_data/site.js";
 import { writeOgCards } from "./src/_og/cards.js";
 import { lastModified } from "./src/_seo/last-modified.js";
+import { cleanMarkdown, markdownUrlFor, writeMarkdownPages } from "./src/_seo/markdown-pages.js";
 import { structuredDataScript } from "./src/_seo/structured-data.js";
 
 const dateFormat = (options) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options });
@@ -47,9 +49,12 @@ export default function (eleventyConfig) {
     return ogState.notes;
   });
 
-  // Build 1200x630 typographic Open Graph social cards into _site/assets/og/.
+  // Build 1200x630 typographic Open Graph social cards into _site/assets/og/, and clean
+  // per-page Markdown mirrors (.md) alongside each page for AI agents and Accept: text/markdown.
   eleventyConfig.on("eleventy.after", async ({ dir }) => {
+    const work = JSON.parse(readFileSync("src/_data/work.json", "utf8"));
     await writeOgCards({ outputDir: dir.output, site, practices: ogState.practices, notes: ogState.notes });
+    writeMarkdownPages({ outputDir: dir.output, site, practices: ogState.practices, notes: ogState.notes, products, work });
   });
 
   // Dates, always in UTC so a note's date never shifts by a day.
@@ -243,14 +248,10 @@ export default function (eleventyConfig) {
   // When a page's words last changed (from git), for the sitemap. See src/_seo/last-modified.js.
   eleventyConfig.addFilter("lastModified", (item, notes) => lastModified(item, notes));
 
-  // Plain text for /llms.txt and /llms-full.txt: a note's own Markdown with its headings moved
-  // down under the note's title, and links to this site written out in full.
-  eleventyConfig.addFilter("asPlainMarkdown", (markdown, depth = 2) =>
-    String(markdown || "")
-      .trim()
-      .replace(/^(#{1,4}) /gm, (_, hashes) => `${"#".repeat(Math.min(6, hashes.length + depth))} `)
-      .replace(/\]\(\/(?!\/)/g, `](${site.url}/`),
-  );
+  // Plain text for /llms.txt and /llms-full.txt: a note's own Markdown with HTML tags stripped,
+  // headings shifted under the note's title, and links to this site written out in full.
+  eleventyConfig.addFilter("asPlainMarkdown", (markdown, depth = 2) => cleanMarkdown(markdown, site.url, depth));
+  eleventyConfig.addFilter("markdownUrl", (url) => markdownUrlFor(url));
 
   // Gives static assets a new address whenever they change, so browsers never keep an old copy.
   eleventyConfig.addFilter("version", (path) =>

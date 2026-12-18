@@ -26,7 +26,7 @@ Netlify, with a notes editor at `/admin/` ([Decap CMS](https://decapcms.org/)).
 | Stylesheet, client script, fonts, logos | `src/assets/` |
 | Open Graph social card generator (`1200×630` PNGs) | `src/_og/cards.js` (written to `_site/assets/og/`) |
 | Atom feed, sitemap, robots.txt | `src/feed.njk`, `src/sitemap.njk`, `src/robots.njk` |
-| What search engines and AI assistants read (see below): schema.org data on every page, the sitemap's dates, `/llms.txt` and `/llms-full.txt` | `src/_seo/`, `src/llms.njk`, `src/llms-full.njk`; Present Lab's description, address, subjects and profile links in `src/_data/site.js` |
+| What search engines and AI assistants read (see below): schema.org data on every page, the sitemap's dates, `/llms.txt`, `/llms-full.txt`, per-page `.md` mirrors and `Accept: text/markdown` negotiation | `src/_seo/`, `src/llms.njk`, `src/llms-full.njk`, `netlify/edge-functions/markdown-negotiation.js`; Present Lab's description, address, geographic scope, subjects and profile links in `src/_data/site.js` |
 | Files uploaded through the editor (PDFs) | `src/assets/uploads/` |
 | A looping animation on a note (only the airports methodology note has one) | `src/notes/<note>.11tydata.js`, video and poster in `src/assets/uploads/` |
 | Films on a note (self-hosted MP4s or YouTube/Vimeo links; only the SIMEX note has them) | the note's `films` (Methods → Films in the editor), videos and posters in `src/assets/uploads/`. A film without a video file or link shows only on deploy previews |
@@ -41,10 +41,16 @@ Netlify, with a notes editor at `/admin/` ([Decap CMS](https://decapcms.org/)).
   It is built from each page's own words in `src/_seo/structured-data.js`, so new notes are covered
   without extra work. Check a page with Google's [Rich Results Test](https://search.google.com/test/rich-results)
   or the [Schema Markup Validator](https://validator.schema.org/).
-- `/llms.txt` is a short guide to the site for AI tools, and `/llms-full.txt` gives the practice pages
-  and notes as plain text in one file. Both are built from the same data as the pages.
+- `/llms.txt` is a short guide to the site for AI tools, and `/llms-full.txt` gives the method,
+  practice pages, work register and notes as plain text in one file. Both are built from the same
+  data as the pages.
+- Every page also builds a clean Markdown mirror (`.md`, e.g. `/about.md`, `/notes/simex.md`) in
+  `src/_seo/markdown-pages.js`, advertised via `<link rel="alternate" type="text/markdown">` and
+  served automatically when an AI agent requests a page with `Accept: text/markdown`
+  (`netlify/edge-functions/markdown-negotiation.js`).
 - The sitemap gives each page the day its words last changed, read from git when the site is built.
-- `robots.txt` lets search engines and AI crawlers read everything except `/admin/`.
+- `robots.txt` and HTTP `Content-Signal` headers welcome search engines and AI assistants to read
+  everything except `/admin/`.
 - When Present Lab has a page elsewhere (a LinkedIn page, a YouTube channel, a Wikidata item), add
   its address to `profiles` in `src/_data/site.js`: it tells search engines and AI assistants that
   it is the same Present Lab.
