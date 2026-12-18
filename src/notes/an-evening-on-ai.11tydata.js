@@ -2,6 +2,12 @@
 // `held: true` hides the Reserve line now that the evening has taken place.
 export default {
   held: true,
+  // The series this evening belongs to, as search engines and AI assistants are told it
+  // (schema.org; see src/_seo/structured-data.js). Same words as the home page strip.
+  series: {
+    name: "AI Evenings",
+    description: "Small evenings in Abuja on AI and the work of Nigerian institutions.",
+  },
   // Shown under "When" in place of the first evening's date.
   nextEvening: {
     date: "2027-01-30",

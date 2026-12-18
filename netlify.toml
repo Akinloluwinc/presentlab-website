@@ -22,6 +22,17 @@
   [headers.values]
     Content-Type = "application/atom+xml; charset=utf-8"
 
+# The guides for AI tools are plain text with curly quotes and accents in them.
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/llms-full.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
 # Fonts, logos and uploaded files rarely change. The stylesheet gets a new
 # address (?v=...) whenever it changes, so caching it for a week is safe too.
 [[headers]]

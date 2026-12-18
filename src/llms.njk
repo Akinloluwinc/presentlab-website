@@ -1,0 +1,39 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+{#- A short guide to the site for AI assistants and agents, in the llms.txt format
+    (https://llmstxt.org): who Present Lab is, then links to every practice and note with one line
+    each. Built from the same data as the pages, so it never needs editing by hand. -#}
+# {{ site.name | safe }}
+
+> {{ site.description | safe }}
+
+{{ site.tagline | safe }} {{ site.legal | safe }} Contact: {{ site.email }}, {{ site.phone }}.
+
+## Practices
+
+{% for item in collections.practices -%}
+- [{{ item.data.info.name | safe }}]({{ site.url }}{{ item.url }}): {{ item.data.lead | safe }}
+{% endfor %}
+## Flagship work
+{% for item in products -%}
+{%- if item.soon %}
+- {{ item.name | safe }} (coming soon){% if item.line %}: {{ item.line | safe }}{% endif %}
+{%- else %}
+- [{{ item.name | safe }}]({% if item.url.startsWith('/') %}{{ site.url }}{% endif %}{{ item.url }}) ({{ item.kind | safe }}{% if item.status %}, {{ item.status | lower | safe }}{% endif %}): {{ item.line | safe }}
+{%- endif %}
+{%- endfor %}
+
+## Notes
+
+Events Present Lab hosts, methods it is developing, and what it publishes, newest first.
+
+{% for note in collections.notes -%}
+- [{{ note.data.title | safe }}]({{ site.url }}{{ note.url }}) ({{ note.data.type | typeLabel }}, {{ note.date | monthYear }}): {{ note.data.dek | safe }}{% if note.data.app %} Runs at {{ note.data.app }}.{% endif %}
+{% endfor %}
+## Optional
+
+- [About Present Lab]({{ site.url }}/about/): the method, selected work and how to get in touch
+- [Practice pages and notes in full]({{ site.url }}/llms-full.txt): the same pages as plain text in one file
+- [Notes feed]({{ site.url }}/notes/feed.xml): every note in full, as an Atom feed

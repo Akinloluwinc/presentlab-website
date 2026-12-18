@@ -10,6 +10,44 @@ export default {
   legal: "Registered health research and social-justice consulting institution.",
   year: new Date().getUTCFullYear(),
 
+  // The plain sentence that search engines and AI assistants quote about Present Lab: the home
+  // page's description, the summary at the top of /llms.txt and the description in every page's
+  // schema.org data. Keep it factual: who, where, with whom, on what.
+  description:
+    "Present Lab is an evidence-led design studio in Abuja, Nigeria, working with governments, multilateral bodies, foundations and civil society on health security, AI and digital transformation, social and economic justice, and philanthropy.",
+
+  // Where Present Lab is, as written in every page's schema.org data. City only, no street.
+  address: { locality: "Abuja", region: "Federal Capital Territory", country: "NG" },
+
+  // What Present Lab works on, in the words of the practice pages: schema.org's "knowsAbout",
+  // which helps search engines and AI assistants match Present Lab to questions on these subjects.
+  topics: [
+    "Health security",
+    "Health emergency preparedness",
+    "Points of entry (airports, seaports and land crossings)",
+    "International Health Regulations (2005)",
+    "WHO Pandemic Agreement",
+    "Biosecurity",
+    "Simulation exercises",
+    "Artificial intelligence in public institutions",
+    "Institutional AI orchestration",
+    "Digital transformation",
+    "Human-centred service design",
+    "Locally led development",
+    "Localisation and shifting power",
+    "Inclusive facilitation",
+    "Philanthropy advisory",
+    "Human rights philanthropy",
+    "Trust-based philanthropy",
+    "Market research for diagnostics and other health products",
+  ],
+
+  // Present Lab's own pages on other sites, as full addresses: its LinkedIn page, YouTube
+  // channel, Wikidata item and so on. Every page's schema.org data lists them as the same
+  // organisation ("sameAs"), which tells search engines and AI assistants that they and this
+  // site are one Present Lab, and not another organisation with a similar name.
+  profiles: [],
+
   // True everywhere except the live site (Netlify sets CONTEXT=production for presentlab.org).
   // Deploy previews use it to show what a page will look like before every link is in place.
   preview: process.env.CONTEXT !== "production",
