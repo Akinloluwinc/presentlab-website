@@ -30,6 +30,9 @@ function prefersMarkdown(acceptHeader) {
 }
 
 export default async (request) => {
+  // Netlify’s edge manifest rejects HEAD in a declared method list.
+  if (request.method !== "GET" && request.method !== "HEAD") return;
+
   const url = new URL(request.url);
   // Let the 301 redirect in netlify.toml forward the default Netlify hostname to presentlab.org.
   if (url.hostname === "presentlab-org.netlify.app") return;
@@ -95,7 +98,6 @@ export default async (request) => {
 export const config = {
   path: "/*",
   excludedPath: ["/assets/*", "/admin/*"],
-  method: ["GET", "HEAD"],
   header: { accept: "text/markdown" },
   onError: "bypass",
 };
