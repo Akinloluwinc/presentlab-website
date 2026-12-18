@@ -23,6 +23,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 {%- endif %}
 <link rel="alternate" type="application/atom+xml" title="{{ site.name }} — Notes" href="{{ site.url }}/notes/feed.xml">
+{% structuredData %}
 <link rel="icon" type="image/png" href="/assets/logo-mark.png">
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v={{ '/assets/css/site.css' | version }}">
@@ -48,7 +49,7 @@
 
 {%- if onePage %}
 <footer class="wrap foot-one">
-  <p>© {{ site.year }} {{ site.name }} · {{ site.location }} · <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+  <p>© {{ site.year }} {{ site.name }}, an evidence-led design studio in {{ site.location }} · <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
   <p><a href="/about/">About</a> <a href="/notes/">Notes</a> <a href="/about/#contact">Contact</a></p>
 </footer>
 {%- else %}

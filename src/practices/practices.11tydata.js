@@ -11,7 +11,8 @@ export default {
     info: (data) => infoFor(data),
     permalink: (data) => `/${data.page.fileSlug}/`,
     metaTitle: (data) => `${infoFor(data)?.name} — Present Lab`,
-    metaDescription: (data) => data.lead,
+    // Starts with the practice's name, so the description still makes sense when quoted on its own.
+    metaDescription: (data) => `${site.name}’s ${infoFor(data)?.name} practice. ${data.lead}`,
     ogImage: (data) => `/assets/og/practices/${data.page.fileSlug}.png`,
   },
 };

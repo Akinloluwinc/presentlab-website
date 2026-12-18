@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import site from "./src/_data/site.js";
 import { writeOgCards } from "./src/_og/cards.js";
+import { lastModified } from "./src/_seo/last-modified.js";
+import { structuredDataScript } from "./src/_seo/structured-data.js";
 
 const dateFormat = (options) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options });
 const formats = {
@@ -231,6 +233,23 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("isoDateTime", (date) => date.toISOString());
   eleventyConfig.addFilter("absUrls", (html) =>
     String(html || "").replace(/\b(href|src|poster)="\/(?!\/)/g, `$1="${site.url}/`),
+  );
+
+  // What search engines and AI assistants read about a page: schema.org data for its <head>.
+  // See src/_seo/structured-data.js.
+  eleventyConfig.addShortcode("structuredData", function () {
+    return structuredDataScript(this.ctx);
+  });
+  // When a page's words last changed (from git), for the sitemap. See src/_seo/last-modified.js.
+  eleventyConfig.addFilter("lastModified", (item, notes) => lastModified(item, notes));
+
+  // Plain text for /llms.txt and /llms-full.txt: a note's own Markdown with its headings moved
+  // down under the note's title, and links to this site written out in full.
+  eleventyConfig.addFilter("asPlainMarkdown", (markdown, depth = 2) =>
+    String(markdown || "")
+      .trim()
+      .replace(/^(#{1,4}) /gm, (_, hashes) => `${"#".repeat(Math.min(6, hashes.length + depth))} `)
+      .replace(/\]\(\/(?!\/)/g, `](${site.url}/`),
   );
 
   // Gives static assets a new address whenever they change, so browsers never keep an old copy.

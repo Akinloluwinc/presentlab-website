@@ -1,0 +1,53 @@
+---
+permalink: /llms-full.txt
+eleventyExcludeFromCollections: true
+---
+{#- The practice pages and every note as plain text in one file, for AI assistants and agents
+    that read a whole site at once (linked from /llms.txt). Built from the same files as the
+    pages. -#}
+# {{ site.name | safe }}: practice pages and notes in full
+
+> {{ site.description | safe }}
+
+{{ site.tagline | safe }} {{ site.legal | safe }} Based in {{ site.location | safe }}. Contact: {{ site.email }}, {{ site.phone }}. Each section below starts with the address of the page it comes from.
+
+## Practices
+{% for item in collections.practices %}
+### {{ item.data.info.name | safe }}
+
+{{ site.url }}{{ item.url }}
+
+{{ item.data.blurb | safe }}
+
+{{ item.data.lead | safe }}
+{% if item.data.focus and item.data.focus.length %}
+#### What we focus on
+{% for area in item.data.focus %}
+- {{ area.title | safe }}: {{ area.text | safe }}
+{%- endfor %}
+{% endif %}
+{%- if item.rawInput | trim %}
+{{ item.rawInput | asPlainMarkdown(2) | safe }}
+{% endif %}
+{%- endfor %}
+## Notes
+{% for note in collections.notes %}
+{%- set d = note.data %}
+{%- set filed = d.practice | practice %}
+### {{ d.title | safe }}
+
+{{ site.url }}{{ note.url }}
+
+{{ d.type | typeLabel }}
+{%- if d.type == 'event' %} · {{ note.date | weekday }} {{ note.date | fullDate }}{% if d.place %} · {{ d.place | safe }}{% endif %}
+{%- else %} · {{ note.date | monthYear }}{% endif %}
+{%- if d.version %} · Version: {{ d.version | safe }}{% endif %}
+{%- if d.authors %} · Authors: {{ d.authors | safe }}{% endif %}
+{%- if d.commissioned_by %} · Commissioned by {{ d.commissioned_by | safe }}{% endif %}
+{%- if d.app %} · Runs at {{ d.app }}{% endif %}
+{%- if filed %} · {{ filed.name | safe }}{% endif %}
+
+{{ d.dek | safe }}
+
+{{ note.rawInput | asPlainMarkdown(2) | striptags(true) | safe }}
+{% endfor %}

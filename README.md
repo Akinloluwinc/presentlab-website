@@ -26,12 +26,28 @@ Netlify, with a notes editor at `/admin/` ([Decap CMS](https://decapcms.org/)).
 | Stylesheet, client script, fonts, logos | `src/assets/` |
 | Open Graph social card generator (`1200×630` PNGs) | `src/_og/cards.js` (written to `_site/assets/og/`) |
 | Atom feed, sitemap, robots.txt | `src/feed.njk`, `src/sitemap.njk`, `src/robots.njk` |
+| What search engines and AI assistants read (see below): schema.org data on every page, the sitemap's dates, `/llms.txt` and `/llms-full.txt` | `src/_seo/`, `src/llms.njk`, `src/llms-full.njk`; Present Lab's description, address, subjects and profile links in `src/_data/site.js` |
 | Files uploaded through the editor (PDFs) | `src/assets/uploads/` |
 | A looping animation on a note (only the airports methodology note has one) | `src/notes/<note>.11tydata.js`, video and poster in `src/assets/uploads/` |
 | Films on a note (self-hosted MP4s or YouTube/Vimeo links; only the SIMEX note has them) | the note's `films` (Methods → Films in the editor), videos and posters in `src/assets/uploads/`. A film without a video file or link shows only on deploy previews |
 | Seasonal advent doors at the top of the footer (shown 1 December to 6 January, Abuja time) | `advent` in `src/_data/site.js` (the 24 words, the year, the last day; set `on: false` to take them down), `src/_includes/partials/advent.njk`, section 7 of `src/assets/js/site.js`. Add `?advent=2026-12-24` to any address to preview another day |
 | The editor: settings and preview | `src/admin/config.yml`, `src/admin/preview.js` |
 | Build settings | `eleventy.config.js`, `netlify.toml` |
+
+## Search engines and AI assistants
+
+- Every page carries schema.org data (JSON-LD) in its `<head>`: who Present Lab is, the page, and on
+  practice pages and notes what they describe (a service, an event, SIMEX as software, an article).
+  It is built from each page's own words in `src/_seo/structured-data.js`, so new notes are covered
+  without extra work. Check a page with Google's [Rich Results Test](https://search.google.com/test/rich-results)
+  or the [Schema Markup Validator](https://validator.schema.org/).
+- `/llms.txt` is a short guide to the site for AI tools, and `/llms-full.txt` gives the practice pages
+  and notes as plain text in one file. Both are built from the same data as the pages.
+- The sitemap gives each page the day its words last changed, read from git when the site is built.
+- `robots.txt` lets search engines and AI crawlers read everything except `/admin/`.
+- When Present Lab has a page elsewhere (a LinkedIn page, a YouTube channel, a Wikidata item), add
+  its address to `profiles` in `src/_data/site.js`: it tells search engines and AI assistants that
+  it is the same Present Lab.
 
 ## The editor
 
