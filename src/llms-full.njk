@@ -110,7 +110,7 @@ Findings and procedures belong to the institutions we support. We publish them o
 #### Films
 
 {% for f in publishedFilms -%}
-- {{ f.title | safe }} ({{ f.length | safe }}): {% if f.video %}{{ site.url }}{{ f.video }}{% elif f.url %}{{ f.url }}{% endif %}
+- {{ f.title | safe }} ({{ f.length | safe }}{% if f.lang == "fr" %}, in French{% endif %}): {% if f.video %}{{ site.url }}{{ f.video }}{% elif f.url %}{{ f.url }}{% endif %}
 {% endfor -%}
 {% endif %}
 {% endfor %}

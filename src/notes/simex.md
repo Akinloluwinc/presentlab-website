@@ -47,6 +47,46 @@ films:
     length: 2 min 08 s
     video: /assets/uploads/simex-facilitator-4-report.mp4
     poster: /assets/uploads/simex-facilitator-4-report-poster.jpg
+  - title: Le film de lancement
+    length: 2 min 30 s
+    video: /assets/uploads/simex-launch-fr.mp4
+    poster: /assets/uploads/simex-launch-fr-poster.jpg
+    lang: fr
+  - title: "Pour les joueurs, 1\u00A0: avant le jeu"
+    length: 1 min 26 s
+    video: /assets/uploads/simex-player-1-before-play-fr.mp4
+    poster: /assets/uploads/simex-player-1-before-play-fr-poster.jpg
+    lang: fr
+  - title: "Pour les joueurs, 2\u00A0: pendant le jeu"
+    length: 1 min 31 s
+    video: /assets/uploads/simex-player-2-during-play-fr.mp4
+    poster: /assets/uploads/simex-player-2-during-play-fr-poster.jpg
+    lang: fr
+  - title: "Pour les joueurs, 3\u00A0: après le jeu"
+    length: 48 s
+    video: /assets/uploads/simex-player-3-after-play-fr.mp4
+    poster: /assets/uploads/simex-player-3-after-play-fr-poster.jpg
+    lang: fr
+  - title: "Pour les facilitateurs, 1\u00A0: concevoir un exercice"
+    length: 2 min 19 s
+    video: /assets/uploads/simex-facilitator-1-design-fr.mp4
+    poster: /assets/uploads/simex-facilitator-1-design-fr-poster.jpg
+    lang: fr
+  - title: "Pour les facilitateurs, 2\u00A0: mener un exercice"
+    length: 2 min 53 s
+    video: /assets/uploads/simex-facilitator-2-run-fr.mp4
+    poster: /assets/uploads/simex-facilitator-2-run-fr-poster.jpg
+    lang: fr
+  - title: "Pour les facilitateurs, 3\u00A0: évaluer"
+    length: 1 min 12 s
+    video: /assets/uploads/simex-facilitator-3-evaluate-fr.mp4
+    poster: /assets/uploads/simex-facilitator-3-evaluate-fr-poster.jpg
+    lang: fr
+  - title: "Pour les facilitateurs, 4\u00A0: du jeu au rapport"
+    length: 2 min 07 s
+    video: /assets/uploads/simex-facilitator-4-report-fr.mp4
+    poster: /assets/uploads/simex-facilitator-4-report-fr-poster.jpg
+    lang: fr
 ---
 Simulation exercises let a team test an emergency plan before it’s needed. They take weeks to design and are hard to run well, and the record of who decided what, and when, is easily lost before the report is written.
 
@@ -90,7 +130,7 @@ The record can be replayed to confirm that nothing in it has changed. A team can
 
 ## In English and French
 
-The screens have a language menu: English (UK), English (US) or French. Choosing French puts the screens’ own wording in French. The sign-in page, the start page, the four quick starts, the warm-up guide, the participant briefing and the rural district template are in French too, and help links on French screens open the French guide where there is one. An exercise built from a French template prints its report, handouts, planning documents, paper kit and Word files with French headings. Exercise content always appears in the language it was written in. The other templates, the longer guides, the demo’s synthetic content and the films are in English for now.
+The screens have a language menu: English (UK), English (US) or French. Choosing French puts the screens’ own wording, the sign-in page, the error messages and the public demo in French. Every template and every 30-minute exercise comes in a French version, every guide has a French version, and help links on French screens open the French guide. An exercise built from a French template prints its report, handouts, planning documents, paper kit and Word files in French. Exercise content always appears in the language it was written in. The films come in French too, made on the French screens with French narration.
 
 ## AI is optional
 
@@ -100,7 +140,7 @@ An uploaded SOP or plan is read by AI only if the data agreement allows it and t
 
 ## Guides and documentation
 
-The [SIMEX guides](https://simex.presentlab.org/help) are open to everyone. There is a one-page quick start for each role (facilitator, designer, participant and evaluator), a warm-up guide and a participant briefing, all in English and French, a quick start for drills, a guide to the exercise folder, a facilitator handbook, the method handbook with how it maps to WHO, ECDC and US guidance, a glossary that matches the words on screen, a review file for each template, a worked airport exercise from design to final report, and release notes listing every change. The method is at version 0.7, which makes the warm-up part of the method and keeps players’ readiness and problems with the tool apart from the evidence. The films show the screens as they were on 17 December 2026, with English narration.
+The [SIMEX guides](https://simex.presentlab.org/help) are open to everyone. There is a one-page quick start for each role (facilitator, designer, participant and evaluator), a warm-up guide, a participant briefing, a quick start for drills, a guide to the exercise folder, a facilitator handbook, the method handbook with how it maps to WHO, ECDC and US guidance, a glossary that matches the words on screen, a review file for each template, a worked airport exercise from design to final report, and release notes listing every change, all in English and French. The method is at version 0.7, which makes the warm-up part of the method and keeps players’ readiness and problems with the tool apart from the evidence. The English films show the screens as they were on 17 December 2026, and the French films the French screens as they were on 19 December 2026.
 
 ## What it is not
 

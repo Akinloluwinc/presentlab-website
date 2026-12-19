@@ -67,6 +67,7 @@
       var date = get("date");
       var facts = [];
       var shownFilms = [];
+      var frenchFilms = [];
 
       if (type === "event") {
         var when = formatDate(date, { weekday: "long" }) + " " + formatDate(date, { day: "numeric", month: "long", year: "numeric" });
@@ -91,11 +92,12 @@
         }
         var rawFilms = get("films");
         var filmItems = rawFilms && rawFilms.toJS ? rawFilms.toJS() : [];
-        shownFilms = filmItems.filter(function (f) { return f && f.poster; });
+        shownFilms = filmItems.filter(function (f) { return f && f.poster && (f.lang || "en") === "en"; });
+        frenchFilms = filmItems.filter(function (f) { return f && f.poster && f.lang === "fr"; });
         if (shownFilms.length) {
           facts.push(fact("Films", shownFilms.map(function (f, i) {
             return h("span", { key: i, className: "l2" }, (f.title || "Film") + (f.length ? " (" + f.length + ")" : ""));
-          })));
+          }).concat(frenchFilms.length ? [h("span", { key: "fr", className: "l2", lang: "fr" }, "Les films en français")] : [])));
         }
         if (get("file") || get("link")) {
           facts.push(fact("Read it", [
@@ -125,6 +127,10 @@
             guides ? shownFilms.slice(1).map(function (f, idx) {
               return renderFilm(f, getAsset, false, "film-" + (idx + 2));
             }) : null,
+            frenchFilms.length ? h("h2", { lang: "fr" }, "Les films en français") : null,
+            frenchFilms.map(function (f, idx) {
+              return renderFilm(f, getAsset, false, "film-fr-" + (idx + 1));
+            }),
             practice ? h("p", { className: "filed" }, "Filed under ", h("span", { className: "tl" }, practice)) : null
           )
         )

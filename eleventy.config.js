@@ -246,8 +246,11 @@ export default function (eleventyConfig) {
     return "";
   });
   // Films to show: those with a video file or link, plus (in previews only) those still waiting for one.
-  eleventyConfig.addFilter("filmsToShow", (films, preview) =>
-    (films || []).filter((f) => f && f.poster && (f.video || f.url || preview)),
+  // Given a language, only the films in it; a film that names no language is in English.
+  eleventyConfig.addFilter("filmsToShow", (films, preview, lang) =>
+    (films || []).filter(
+      (f) => f && f.poster && (f.video || f.url || preview) && (!lang || (f.lang || "en") === lang),
+    ),
   );
 
   // The size of a file in src/, for download links ("8.8 MB"). Empty if the file is missing.

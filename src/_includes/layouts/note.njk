@@ -4,7 +4,8 @@ layout: layouts/base.njk
 {%- from "partials/note-row.njk" import noteRow -%}
 {%- from "partials/film.njk" import film -%}
 {%- from "partials/dispatch-sketch.njk" import dispatchSketch -%}
-{%- set shownFilms = films | filmsToShow(site.preview) -%}
+{%- set shownFilms = films | filmsToShow(site.preview, "en") -%}
+{%- set frenchFilms = films | filmsToShow(site.preview, "fr") -%}
 {%- set practiceInfo = practice | practice -%}
 {%- set typeName = type | typeLabel -%}
 {#- A looping animation, when the note's .11tydata.js file sets one, goes after the first paragraph. -#}
@@ -79,6 +80,7 @@ layout: layouts/base.njk
       {%- if shownFilms.length %}
       <div><dt>Films</dt><dd>
         {%- for f in shownFilms %}<span class="l2">{% if f.video or f.url %}<a href="#film-{{ loop.index }}" data-film-jump="film-{{ loop.index }}">{{ f.title }}</a>{% else %}{{ f.title }}{% endif %} <span class="fsize">({{ f.length }})</span></span>{% endfor -%}
+        {%- if frenchFilms.length %}<span class="l2"><a href="#films-fr" lang="fr">Les films en français</a></span>{% endif -%}
       </dd></div>
       {%- endif %}
       {%- if file or link %}
@@ -118,6 +120,12 @@ layout: layouts/base.njk
       {%- for f in shownFilms %}{% if not loop.first %}
       {{ film(f, false, "film-" ~ loop.index) }}
       {%- endif %}{% endfor %}
+      {%- endif %}
+      {%- if frenchFilms.length %}
+      <h2 id="films-fr" lang="fr">Les films en français</h2>
+      {%- for f in frenchFilms %}
+      {{ film(f, false, "film-fr-" ~ loop.index) }}
+      {%- endfor %}
       {%- endif %}
       {%- if joinCallout %}
       <aside class="dispatch-join" id="{{ joinCallout.id or 'the-next-evening' }}" aria-label="Next conversation">

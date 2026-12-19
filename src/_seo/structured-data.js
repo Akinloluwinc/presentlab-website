@@ -169,22 +169,31 @@ function licenceUrl(text) {
   return m ? `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/` : undefined;
 }
 
+// A note's films, with the ids the page gives them: film-1, film-2… for films in English and
+// film-fr-1, film-fr-2… for films in French (a film that names no language is in English).
 function videosOf(data, url, published) {
   const films = (data.films || []).filter((f) => f && f.poster && (f.video || f.url));
   const subject = data.software?.name || data.title;
-  return films.map((f, i) => ({
-    "@type": "VideoObject",
-    "@id": `${url}#film-${i + 1}`,
-    name: subject ? `${subject} — ${f.title}` : f.title,
-    description: f.length ? `${f.title} (${f.length}) for ${subject || site.name}.` : f.title,
-    thumbnailUrl: abs(f.poster),
-    contentUrl: f.video ? abs(f.video) : undefined,
-    embedUrl: f.url || undefined,
-    duration: isoDuration(f.length),
-    uploadDate: published,
-    publisher: { "@id": ORGANIZATION },
-    inLanguage: "en",
-  }));
+  const counts = {};
+  return films.map((f) => {
+    const lang = f.lang || "en";
+    counts[lang] = (counts[lang] || 0) + 1;
+    const id = lang === "en" ? `film-${counts[lang]}` : `film-${lang}-${counts[lang]}`;
+    const about = lang === "fr" ? `, un film sur ${subject || site.name} en français` : ` for ${subject || site.name}`;
+    return {
+      "@type": "VideoObject",
+      "@id": `${url}#${id}`,
+      name: subject ? `${subject} — ${f.title}` : f.title,
+      description: f.length ? `${f.title} (${f.length})${about}.` : f.title,
+      thumbnailUrl: abs(f.poster),
+      contentUrl: f.video ? abs(f.video) : undefined,
+      embedUrl: f.url || undefined,
+      duration: isoDuration(f.length),
+      uploadDate: published,
+      publisher: { "@id": ORGANIZATION },
+      inLanguage: lang,
+    };
+  });
 }
 
 function noteGraph(data, url, page, modified) {
