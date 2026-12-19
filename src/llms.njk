@@ -43,7 +43,8 @@ Events Present Lab hosts, methods it is developing, and what it publishes, newes
 - [JSON bundle]({{ site.url }}/atlas/data/access-lag.json): versioned records with citation and methodology URL
 - [Frictionless Data Package]({{ site.url }}/atlas/data/datapackage.json): machine-readable column schema and units
 - [JSON API]({{ site.url }}/api/v1/atlas): filtered queries (`?country=NGA&category=vaccine&product=...`, `?view=summary`, `?view=methodology`)
-- [MCP server]({{ site.url }}/mcp): read-only Streamable HTTP Model Context Protocol server (`query_access_lag`, `summarize_product`, `compare_countries`, `get_atlas_methodology`)
+- [MCP server]({{ site.url }}/mcp): Streamable HTTP Model Context Protocol server (`query_access_lag`, `summarize_product`, `compare_countries`, `get_atlas_methodology`, plus `submit_access_lag_candidate` when submissions are enabled)
+- [Contribute verified data]({{ site.url }}/atlas/contribute/): open to verified third-party and AI agent submissions via `POST {{ site.url }}/api/v1/atlas/submissions`, MCP `submit_access_lag_candidate`, CSV, or GitHub PR (human-reviewed before publication)
 
 {% endif -%}
 ## Optional

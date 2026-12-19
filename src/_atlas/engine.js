@@ -97,6 +97,7 @@ export function atlasEnvelope(atlasData) {
     doi: atlasData.doi || null,
     citation: atlasData.citation || "Present Lab. The Access Lag Atlas. https://presentlab.org/atlas/",
     methodology_url: atlasData.methodology_url || "https://presentlab.org/atlas/methodology/",
+    contribute_url: "https://presentlab.org/atlas/contribute/",
     canonical_url: "https://presentlab.org/atlas/",
   };
 }
@@ -235,6 +236,8 @@ export function queryRecords(atlasData, filters = {}) {
     return true;
   });
 
+  const page = matches.slice(offset, offset + limit);
+  const hasGap = matches.length === 0 || page.some((r) => r.country_status === "no_public_record");
   return {
     ...atlasEnvelope(atlasData || {}),
     filters: {
@@ -248,8 +251,14 @@ export function queryRecords(atlasData, filters = {}) {
       offset,
     },
     total_matches: matches.length,
-    returned: Math.min(limit, Math.max(0, matches.length - offset)),
-    records: matches.slice(offset, offset + limit),
+    returned: page.length,
+    records: page,
+    ...(hasGap
+      ? {
+          contribution_hint:
+            "Have a primary regulatory or Ministry of Health source filling this gap? Submit a candidate for human review at https://presentlab.org/atlas/contribute/ (POST /api/v1/atlas/submissions or MCP submit_access_lag_candidate).",
+        }
+      : {}),
   };
 }
 

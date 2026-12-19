@@ -332,6 +332,7 @@ function renderAtlasHome({ site, atlas, atlasComputed }) {
     `- **Licence:** [${atlas.license}](${atlas.license_url})`,
     ...(atlas.doi ? [`- **DOI:** https://doi.org/${atlas.doi}`] : []),
     `- **Methodology:** ${site.url}/atlas/methodology/`,
+    `- **Contribute verified records:** ${site.url}/atlas/contribute/`,
     `- **CSV download:** ${site.url}/atlas/data/access-lag.csv`,
     `- **JSON download:** ${site.url}/atlas/data/access-lag.json`,
     `- **Frictionless schema:** ${site.url}/atlas/data/datapackage.json`,
@@ -473,6 +474,34 @@ function renderAtlasCountry(country, { site, atlas }) {
   return `${lines.join("\n")}\n`;
 }
 
+function renderAtlasContribute({ site, atlas }) {
+  const lines = [
+    `# Contribute data — ${atlas.dataset}`,
+    "",
+    `Canonical URL: ${site.url}/atlas/contribute/`,
+    "",
+    "> Present Lab welcomes verified regulatory approval and introduction records from human researchers, health institutions, and AI agents. Every submission enters a quarantined review queue and is verified by a human reviewer before entering the published dataset.",
+    "",
+    `- **Dataset:** [${atlas.dataset}](${site.url}/atlas/) (v${atlas.version})`,
+    `- **Methodology:** ${site.url}/atlas/methodology/`,
+    `- **Staging API:** \`POST ${site.url}/api/v1/atlas/submissions\` (\`Content-Type: application/json\`)`,
+    `- **MCP tool:** \`submit_access_lag_candidate\` at \`${site.url}/mcp\``,
+    `- **Licence:** [${atlas.license}](${atlas.license_url})`,
+    `- **Email:** ${site.email}`,
+    "",
+    "## Evidence and verification rules",
+    "",
+    "- Every submission must cite a live public `source_url` (national regulatory register, official gazette, Ministry of Health, Africa CDC, WHO, Gavi, or peer-reviewed paper) and include a verbatim `source_quote` (15–600 characters).",
+    "- Dates must use `YYYY-MM-DD`; countries must use 3-letter African ISO 3166-1 alpha-3 codes (`country_name`, `subregion`, `approval_lag_days`, and `introduction_lag_days` are derived automatically if omitted).",
+    "- Automated pre-triage rejects dead (`404`/`410`) or non-public URLs, duplicates (`409`), and schema errors (`400`).",
+    "- Submissions never write directly to published data; a human Present Lab reviewer verifies every candidate before approval.",
+    "- Submitters must set `submitter_type` (`human` or `ai_agent`), `submitter_name`, and `licence_confirmed: true` (CC-BY-4.0).",
+    "",
+    `Back to [${atlas.dataset}](${site.url}/atlas/) · [Methodology](${site.url}/atlas/methodology/)`,
+  ];
+  return `${lines.join("\n")}\n`;
+}
+
 export function writeMarkdownPages({ outputDir, site, practices, notes, products, work, atlas, atlasComputed }) {
   writeOut(outputDir, "/index.md", renderHome({ site, practices, products }));
   writeOut(outputDir, "/about.md", renderAbout({ site, notes, work }));
@@ -495,6 +524,7 @@ export function writeMarkdownPages({ outputDir, site, practices, notes, products
   if (atlas && atlasComputed && (atlas.published || site.preview)) {
     writeOut(outputDir, "/atlas.md", renderAtlasHome({ site, atlas, atlasComputed }));
     writeOut(outputDir, "/atlas/methodology.md", renderAtlasMethodology({ site, atlas, atlasComputed }));
+    writeOut(outputDir, "/atlas/contribute.md", renderAtlasContribute({ site, atlas }));
     for (const product of atlasComputed.products || []) {
       writeOut(outputDir, `/atlas/products/${product.slug}.md`, renderAtlasProduct(product, { site, atlas }));
     }

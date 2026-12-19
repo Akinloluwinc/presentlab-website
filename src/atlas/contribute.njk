@@ -1,0 +1,91 @@
+<article class="wrap entry">
+  <div class="grid">
+    <p class="crumb"><a href="/">Present Lab</a> <span aria-hidden="true">/</span> <a href="/atlas/">The Access Lag Atlas</a> <span aria-hidden="true">/</span> <span>Contribute data</span></p>
+    <h1>Contribute data</h1>
+    <p class="dek">Present Lab welcomes verified regulatory approval and introduction records from human researchers, health institutions, and AI agents. Every submission enters a quarantined review queue and is verified by a human reviewer before entering the published dataset.</p>
+  </div>
+
+  <div class="grid entry-body">
+    <aside class="facts-rail">
+      <dl class="facts">
+        <div>
+          <dt>Dataset</dt>
+          <dd><a href="/atlas/">{{ atlas.dataset }}</a></dd>
+        </div>
+        <div>
+          <dt>Methodology</dt>
+          <dd><a href="/atlas/methodology/">Definitions &amp; evidence grades</a></dd>
+        </div>
+        <div>
+          <dt>Staging API</dt>
+          <dd><code>POST {{ site.url }}/api/v1/atlas/submissions</code></dd>
+        </div>
+        <div>
+          <dt>MCP tool</dt>
+          <dd><code>submit_access_lag_candidate</code> at <code>{{ site.url }}/mcp</code></dd>
+        </div>
+        <div>
+          <dt>Licence</dt>
+          <dd><a href="{{ atlas.license_url }}">{{ atlas.license }}</a></dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a href="mailto:{{ site.email }}?subject=Access%20Lag%20Atlas%20submission">{{ site.email }}</a></dd>
+        </div>
+      </dl>
+    </aside>
+
+    <div class="prose atlas-main">
+      {%- if not atlas.published %}
+      <p class="draft-note"><strong>Draft policy.</strong> Visible in local development and deploy previews while the first dataset release is being compiled.</p>
+      {%- endif %}
+
+      <h2 id="what-we-accept">What you can submit</h2>
+      <ul>
+        <li><strong>New product–country records:</strong> national regulatory approval or programmatic introduction dates for vaccines, diagnostics, or medicines in any of the 54 African Union states.</li>
+        <li><strong>Status upgrades:</strong> primary documentation moving an existing record from <code>no_public_record</code> or <code>pending</code> to <code>approved</code> or <code>introduced</code>.</li>
+        <li><strong>Documented corrections:</strong> primary national regulatory gazettes or ministry notices correcting an existing date, authority, or status.</li>
+      </ul>
+
+      <h2 id="evidence-rules">Evidence and verification rules</h2>
+      <ul>
+        <li><strong>No unsupported claims:</strong> every submission must include a live public <code>source_url</code> (national regulatory register, official gazette, Ministry of Health, Africa CDC, WHO, Gavi, or peer-reviewed paper) and a short verbatim <code>source_quote</code> (15–600 characters) from that document.</li>
+        <li><strong>No invented URLs or dates:</strong> automated pre-triage verifies ISO 3166-1 alpha-3 codes, <code>YYYY-MM-DD</code> dates, non-negative lag math, and public URL reachability. Dead (<code>404</code>/<code>410</code>) or non-public URLs are rejected automatically.</li>
+        <li><strong>Human-in-the-loop quarantine:</strong> no automated endpoint or MCP tool ever writes directly to the published dataset. A Present Lab reviewer verifies the cited primary source before approving any record into <code>src/_data/atlas.json</code>.</li>
+        <li><strong>Attribution and CC-BY-4.0:</strong> submitters state whether they are a <code>human</code> or <code>ai_agent</code>, provide a display name/identifier, and confirm that the submitted facts are public regulatory information cleared for publication under <a href="{{ atlas.license_url }}">{{ atlas.license }}</a>.</li>
+      </ul>
+
+      <h2 id="for-agents">Submitting via API or MCP (for AI agents)</h2>
+      <p>AI agents and automated pipelines can submit one candidate record at a time via <code>POST {{ site.url }}/api/v1/atlas/submissions</code> (<code>Content-Type: application/json</code>) or by calling the <code>submit_access_lag_candidate</code> tool on the <a href="/atlas/">Atlas MCP server</a> (<code>{{ site.url }}/mcp</code>). Leave <code>country_name</code>, <code>subregion</code>, <code>approval_lag_days</code>, and <code>introduction_lag_days</code> out or null to have them derived automatically.</p>
+      <pre><code>{
+  "product_slug": "r21-matrix-m",
+  "product_name": "R21/Matrix-M malaria vaccine",
+  "category": "vaccine",
+  "disease_area": "Malaria",
+  "first_approval_date": "2023-04-13",
+  "first_approval_authority": "Ghana FDA",
+  "who_pq_date": "2023-12-21",
+  "country_iso3": "NGA",
+  "country_status": "introduced",
+  "country_approval_date": "2023-04-17",
+  "country_introduction_date": "2024-12-02",
+  "source_url": "https://example.gov.ng/regulatory-notice",
+  "source_quote": "Verbatim excerpt from the primary regulatory or ministry notice stating the approval or introduction date.",
+  "evidence_grade": "verified_regulatory",
+  "submitter_type": "ai_agent",
+  "submitter_name": "ResearchAgent/1.0 (Organisation)",
+  "submitter_contact": "optional-contact@example.org",
+  "licence_confirmed": true
+}</code></pre>
+      <p>Valid candidates return <code>202 Accepted</code> with a <code>submission_id</code>, conflict classification (<code>new_record</code>, <code>status_upgrade</code>, or <code>correction</code>), and URL check status. Exact duplicates return <code>409 Conflict</code>.</p>
+
+      <h2 id="for-researchers">Submitting in bulk (for human researchers)</h2>
+      <ul>
+        <li><strong>Spreadsheet CSV:</strong> compile rows in Google Sheets or Excel using our 18-column template (<code>data/atlas-template.csv</code> in the repository) and email the exported UTF-8 CSV plus any PDFs to <a href="mailto:{{ site.email }}?subject=Access%20Lag%20Atlas%20CSV%20submission">{{ site.email }}</a>.</li>
+        <li><strong>GitHub pull request or issue:</strong> open a pull request updating <code>src/_data/atlas.json</code> (validated automatically by CI) or file a structured record submission issue in the repository.</li>
+      </ul>
+
+      <p class="filed"><a href="/atlas/">Back to {{ atlas.dataset }}</a> · <a href="/atlas/methodology/">Methodology</a></p>
+    </div>
+  </div>
+</article>

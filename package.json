@@ -9,6 +9,8 @@
     "cms": "npx decap-server",
     "indexnow": "node scripts/ping-indexnow.mjs",
     "atlas:validate": "node scripts/validate-atlas.mjs",
+    "atlas:import": "node scripts/import-atlas-csv.mjs",
+    "atlas:template": "node scripts/import-atlas-csv.mjs --init-template",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

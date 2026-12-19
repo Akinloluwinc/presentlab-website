@@ -437,10 +437,36 @@ export function structuredData(data) {
             { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: abs("/atlas/data/datapackage.json") },
           ],
           measurementTechnique: abs("/atlas/methodology/"),
+          potentialAction: [
+            {
+              "@type": "CreateAction",
+              name: "Submit verified regulatory or introduction record",
+              target: [
+                {
+                  "@type": "EntryPoint",
+                  urlTemplate: abs("/atlas/contribute/"),
+                  description: "Contribution policy and submission instructions for human researchers and AI agents",
+                },
+                {
+                  "@type": "EntryPoint",
+                  urlTemplate: abs("/api/v1/atlas/submissions"),
+                  httpMethod: "POST",
+                  encodingType: "application/json",
+                  description: "Quarantined staging endpoint for candidate records awaiting human verification",
+                },
+              ],
+            },
+          ],
           inLanguage: LANGUAGE,
           mainEntityOfPage: { "@id": `${url}#webpage` },
         },
         breadcrumb(url, [[site.name, "/"], [atlas.dataset || "The Access Lag Atlas", "/atlas/"]]),
+      );
+    } else if (page.url === "/atlas/contribute/") {
+      webpage.about = { "@id": datasetId };
+      webpage.breadcrumb = { "@id": `${url}#breadcrumb` };
+      graph.push(
+        breadcrumb(url, [[site.name, "/"], [atlas.dataset || "The Access Lag Atlas", "/atlas/"], ["Contribute data", page.url]]),
       );
     } else if (page.url === "/atlas/methodology/") {
       webpage.mainEntity = { "@id": `${url}#article` };

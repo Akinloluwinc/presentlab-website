@@ -5,7 +5,13 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
 import { compareCountries, getMethodology, queryRecords, summarizeProduct } from "./engine.js";
-import { CATEGORIES, COUNTRY_STATUSES } from "./schema.js";
+import { CATEGORIES, COUNTRY_STATUSES, EVIDENCE_GRADES } from "./schema.js";
+import {
+  SUBMITTER_TYPES,
+  buildSubmissionRecord,
+  validateCandidatePayload,
+  verifySourceUrl,
+} from "./submissions.js";
 
 function verifyBearer(req, expected) {
   if (!expected) return true;
@@ -16,7 +22,10 @@ function verifyBearer(req, expected) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export function createAtlasMcpServer(atlasData) {
+export function createAtlasMcpServer(
+  atlasData,
+  { submissionsEnabled = false, submissionStore = null, verifyUrl = verifySourceUrl } = {},
+) {
   const server = new McpServer({
     name: "presentlab-access-lag-atlas",
     version: atlasData?.version || "0.1.0-draft",
@@ -80,12 +89,114 @@ export function createAtlasMcpServer(atlasData) {
     },
   );
 
+  if (submissionsEnabled && submissionStore) {
+    server.tool(
+      "submit_access_lag_candidate",
+      "Submit one candidate product-country record to Present Lab's quarantined human-review staging queue for The Access Lag Atlas. Does NOT modify published data. Requires a live public primary source_url, a verbatim source_quote (15-600 chars), YYYY-MM-DD dates, and licence_confirmed=true (CC-BY-4.0). Never invent URLs or dates.",
+      {
+        product_slug: z.string().min(1).max(100).describe("Lowercase hyphenated product slug (e.g. r21-matrix-m)"),
+        product_name: z.string().min(1).max(200).describe("Canonical health product name"),
+        category: z.enum([...CATEGORIES]).describe("vaccine, diagnostic, or medicine"),
+        disease_area: z.string().min(1).max(120).describe("Disease or clinical area"),
+        first_approval_date: z.string().describe("Earliest global regulatory approval date (YYYY-MM-DD)"),
+        first_approval_authority: z.string().min(1).max(160).describe("Authority granting first global approval"),
+        who_pq_date: z.string().nullable().optional().describe("WHO PQ/EUL date (YYYY-MM-DD) or null"),
+        country_iso3: z.string().length(3).describe("3-letter African ISO 3166-1 alpha-3 code (e.g. NGA, GHA, KEN)"),
+        country_status: z.enum([...COUNTRY_STATUSES]).describe("approved, introduced, pending, not_approved, or no_public_record"),
+        country_approval_date: z.string().nullable().optional().describe("National regulatory approval date (YYYY-MM-DD) or null"),
+        country_introduction_date: z.string().nullable().optional().describe("National introduction date (YYYY-MM-DD) or null"),
+        source_url: z.string().url().max(2048).describe("Live public primary source URL (NRA register, MoH, WHO, Gavi, peer-reviewed paper)"),
+        source_quote: z.string().min(15).max(600).describe("Short verbatim excerpt from source_url supporting the date or status"),
+        evidence_grade: z.enum([...EVIDENCE_GRADES]).describe("verified_regulatory, official_ministry_or_who, secondary_report, or unverified"),
+        submitter_type: z.enum([...SUBMITTER_TYPES]).default("ai_agent").describe("human or ai_agent"),
+        submitter_name: z.string().min(2).max(120).describe("Researcher/organisation name or AI agent identifier"),
+        submitter_contact: z.string().max(200).optional().describe("Optional private contact email or URL for verification follow-up"),
+        notes: z.string().max(1000).optional().describe("Optional contextual notes or caveats"),
+        licence_confirmed: z.boolean().describe("Must be true to confirm factual public data cleared for CC-BY-4.0 publication"),
+      },
+      async (args) => {
+        console.info(
+          "[atlas-mcp] tool=submit_access_lag_candidate",
+          JSON.stringify({ product: args.product_slug, country: args.country_iso3, submitter_type: args.submitter_type }),
+        );
+        const validation = validateCandidatePayload(args, atlasData);
+        if (!validation.ok) {
+          return {
+            isError: true,
+            content: [{ type: "text", text: JSON.stringify({ error: "validation_failed", errors: validation.errors, warnings: validation.warnings }) }],
+          };
+        }
+        if (validation.classification.kind === "duplicate") {
+          return {
+            isError: true,
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify({
+                  error: "duplicate_record",
+                  message: `An identical record already exists for (${validation.record.product_slug}, ${validation.record.country_iso3}).`,
+                }),
+              },
+            ],
+          };
+        }
+        const urlCheck = await verifyUrl(validation.record.source_url);
+        if (urlCheck.hard_reject) {
+          return {
+            isError: true,
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify({
+                  error: "unverifiable_source_url",
+                  message: urlCheck.reason || "Submitted source_url could not be verified.",
+                  url_check: urlCheck,
+                }),
+              },
+            ],
+          };
+        }
+        const entry = buildSubmissionRecord({
+          record: validation.record,
+          provenance: validation.provenance,
+          classification: validation.classification,
+          urlCheck,
+          channel: "mcp",
+        });
+        await submissionStore.putPending(entry);
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                submission_id: entry.submission_id,
+                status: entry.status,
+                classification: entry.classification,
+                warnings: validation.warnings,
+                url_check: entry.url_check,
+                next_steps:
+                  "Candidate quarantined for human review. A Present Lab reviewer will verify the cited primary source before any record enters the published dataset.",
+              }),
+            },
+          ],
+        };
+      },
+    );
+  }
+
   return server;
 }
 
 export function createAtlasMcpHandler(
   atlasData,
-  { allowDraft = false, bearerToken = "", allowedOrigin = "" } = {},
+  {
+    allowDraft = false,
+    bearerToken = "",
+    allowedOrigin = "",
+    submissionsEnabled = false,
+    submissionStore = null,
+    verifyUrl = verifySourceUrl,
+  } = {},
 ) {
   const corsHeaders = allowedOrigin
     ? {
@@ -141,7 +252,7 @@ export function createAtlasMcpHandler(
       });
     }
 
-    const server = createAtlasMcpServer(atlasData);
+    const server = createAtlasMcpServer(atlasData, { submissionsEnabled, submissionStore, verifyUrl });
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
