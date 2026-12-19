@@ -1,4 +1,5 @@
 node_modules/
 _site/
 .netlify/
+.atlas-staging/
 .DS_Store

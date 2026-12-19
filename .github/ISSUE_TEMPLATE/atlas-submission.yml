@@ -1,0 +1,107 @@
+name: Access Lag Atlas — Submit Verified Record
+description: Submit a primary-sourced regulatory approval or introduction record for human review and inclusion in The Access Lag Atlas.
+title: "[Atlas] <product-slug> / <ISO3> — <status>"
+labels: ["atlas-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every submission is reviewed by a Present Lab researcher against the cited primary source before inclusion in `src/_data/atlas.json`.
+        Read the [Methodology](https://presentlab.org/atlas/methodology/) and [Contribution Policy](https://presentlab.org/atlas/contribute/) first.
+  - type: input
+    id: product_slug
+    attributes:
+      label: Product slug
+      description: Lowercase hyphenated identifier (e.g. r21-matrix-m)
+      placeholder: r21-matrix-m
+    validations:
+      required: true
+  - type: input
+    id: product_name
+    attributes:
+      label: Product name
+      placeholder: R21/Matrix-M malaria vaccine
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - vaccine
+        - diagnostic
+        - medicine
+    validations:
+      required: true
+  - type: input
+    id: disease_area
+    attributes:
+      label: Disease area
+      placeholder: Malaria
+    validations:
+      required: true
+  - type: input
+    id: first_approval
+    attributes:
+      label: First global approval (YYYY-MM-DD and authority)
+      placeholder: 2023-04-13 — Ghana FDA
+    validations:
+      required: true
+  - type: input
+    id: country_iso3
+    attributes:
+      label: Country (ISO-3 code)
+      description: 3-letter ISO 3166-1 alpha-3 code for one of the 54 African Union states
+      placeholder: NGA
+    validations:
+      required: true
+  - type: dropdown
+    id: country_status
+    attributes:
+      label: Country status
+      options:
+        - introduced
+        - approved
+        - pending
+        - not_approved
+        - no_public_record
+    validations:
+      required: true
+  - type: input
+    id: country_dates
+    attributes:
+      label: National approval and/or introduction dates (YYYY-MM-DD)
+      placeholder: "Approval: 2023-04-17 | Introduction: 2024-12-02"
+  - type: input
+    id: source_url
+    attributes:
+      label: Primary source URL
+      description: Public regulatory register, official gazette, Ministry of Health, WHO, Gavi, or peer-reviewed paper URL
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: source_quote
+    attributes:
+      label: Verbatim quote from the cited source
+      description: Short exact excerpt (15-600 characters) confirming the approval/introduction date or status
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence_grade
+    attributes:
+      label: Evidence grade
+      options:
+        - verified_regulatory
+        - official_ministry_or_who
+        - secondary_report
+        - unverified
+    validations:
+      required: true
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Publication clearance
+      options:
+        - label: I confirm these are factual public regulatory records cleared for inclusion under CC-BY-4.0.
+          required: true

@@ -1,0 +1,40 @@
+name: Validate Access Lag Atlas
+
+on:
+  pull_request:
+    paths:
+      - "src/_data/atlas.json"
+      - "src/_atlas/**"
+      - "src/atlas/**"
+      - "data/**"
+      - "scripts/validate-atlas.mjs"
+      - "scripts/import-atlas-csv.mjs"
+      - "scripts/review-atlas-submissions.mjs"
+      - "netlify/functions/atlas-*.mts"
+      - "test/atlas*.test.js"
+      - "package.json"
+      - "package-lock.json"
+  push:
+    branches: [main]
+    paths:
+      - "src/_data/atlas.json"
+      - "src/_atlas/**"
+      - "netlify/functions/atlas-*.mts"
+      - "test/atlas*.test.js"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run atlas:validate
+      - run: npm test
+      - name: Verify production build
+        env:
+          CONTEXT: production
+        run: npm run build

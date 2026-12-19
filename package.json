@@ -11,12 +11,14 @@
     "atlas:validate": "node scripts/validate-atlas.mjs",
     "atlas:import": "node scripts/import-atlas-csv.mjs",
     "atlas:template": "node scripts/import-atlas-csv.mjs --init-template",
+    "atlas:review": "node scripts/review-atlas-submissions.mjs",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@11ty/eleventy": "3.1.7",
     "@fontsource/source-serif-4": "^5.3.1",
     "@modelcontextprotocol/sdk": "^1.25.0",
+    "@netlify/blobs": "^8.1.0",
     "@resvg/resvg-wasm": "^2.6.2",
     "satori": "^0.63.2",
     "zod": "^3.25.0"
