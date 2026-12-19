@@ -16,23 +16,23 @@ extraFacts:
     linkText: Check a signed exercise record
 films:
   - title: The launch film
-    length: 2 min 36 s
-    video: /assets/uploads/simex-launch-v4.mp4
-    poster: /assets/uploads/simex-launch-v4-poster.jpg
+    length: 2 min 34 s
+    video: /assets/uploads/simex-launch-v5.mp4
+    poster: /assets/uploads/simex-launch-v5-poster.jpg
   - title: "For players, 1: before play"
-    length: 1 min 24 s
+    length: 1 min 27 s
     video: /assets/uploads/simex-player-1-before-play.mp4
     poster: /assets/uploads/simex-player-1-before-play-poster.jpg
   - title: "For players, 2: during play"
-    length: 1 min 29 s
+    length: 1 min 33 s
     video: /assets/uploads/simex-player-2-during-play.mp4
     poster: /assets/uploads/simex-player-2-during-play-poster.jpg
   - title: "For players, 3: after play"
-    length: 45 s
+    length: 48 s
     video: /assets/uploads/simex-player-3-after-play.mp4
     poster: /assets/uploads/simex-player-3-after-play-poster.jpg
   - title: "For facilitators, 1: design an exercise"
-    length: 2 min 18 s
+    length: 2 min 19 s
     video: /assets/uploads/simex-facilitator-1-design.mp4
     poster: /assets/uploads/simex-facilitator-1-design-poster.jpg
   - title: "For facilitators, 2: run an exercise"
@@ -40,7 +40,7 @@ films:
     video: /assets/uploads/simex-facilitator-2-run.mp4
     poster: /assets/uploads/simex-facilitator-2-run-poster.jpg
   - title: "For facilitators, 3: evaluate"
-    length: 1 min 16 s
+    length: 1 min 17 s
     video: /assets/uploads/simex-facilitator-3-evaluate.mp4
     poster: /assets/uploads/simex-facilitator-3-evaluate-poster.jpg
   - title: "For facilitators, 4: from play to the report"
