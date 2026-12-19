@@ -302,7 +302,7 @@ function renderNote(note, { site }) {
       "",
       ...publishedFilms.map((f) => {
         const src = f.video ? abs(f.video, site.url) : f.url;
-        return `- **${f.title}** (${f.length}): ${src}`;
+        return `- **${f.title}** (${f.length}${f.lang === "fr" ? ", in French" : ""}): ${src}`;
       }),
     );
   }

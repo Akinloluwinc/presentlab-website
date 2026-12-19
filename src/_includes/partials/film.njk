@@ -1,13 +1,15 @@
 {#- One film: its poster with a play label. When a self-hosted video file is present, a click swaps
     the poster for a native HTML5 player on presentlab.org (falling back to YouTube/Vimeo if needed,
     and opening the video directly without JavaScript). Without a video file or link (deploy previews
-    only) the poster shows where the film will go. -#}
+    only) the poster shows where the film will go. A film with a `lang` other than English (fr) is
+    marked as being in that language, with its play label in that language. -#}
 {% macro film(f, lead = false, id = "") -%}
 {%- set embed = f.url | filmEmbed -%}
 {%- set href = f.video or f.url -%}
-<figure class="film{% if lead %} film--lead{% endif %}"{% if id %} id="{{ id }}"{% endif %}>
+{%- set playLabel = ("Lire le film « " ~ f.title ~ " », " ~ f.length) if f.lang == "fr" else ("Play " ~ (f.title | lower) ~ ", " ~ f.length) -%}
+<figure class="film{% if lead %} film--lead{% endif %}"{% if id %} id="{{ id }}"{% endif %}{% if f.lang and f.lang != "en" %} lang="{{ f.lang }}"{% endif %}>
   {%- if href %}
-  <a class="film-play" href="{{ href }}"{% if f.video %} data-video="{{ f.video }}" data-poster="{{ f.poster }}"{% endif %}{% if embed %} data-embed="{{ embed }}"{% endif %} aria-label="Play {{ f.title | lower }}, {{ f.length }}">
+  <a class="film-play" href="{{ href }}"{% if f.video %} data-video="{{ f.video }}" data-poster="{{ f.poster }}"{% endif %}{% if embed %} data-embed="{{ embed }}"{% endif %} aria-label="{{ playLabel }}">
     <img src="{{ f.poster }}" alt="" width="1600" height="900"{% if lead %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
     <span class="film-label" aria-hidden="true"><span class="film-tri"></span>{{ f.title }}<span class="film-len">{{ f.length }}</span></span>
   </a>

@@ -121,7 +121,7 @@ collections:
         name: films
         widget: list
         required: false
-        hint: "The first film plays at the top of the page; the others appear under the text. Upload an MP4 file for direct playback, or add a YouTube/Vimeo link."
+        hint: "The first film plays at the top of the page; the others appear under the text, and films in French after them, under “Les films en français”. Upload an MP4 file for direct playback, or add a YouTube/Vimeo link."
         summary: "{{fields.title}} ({{fields.length}})"
         fields:
           - { label: Title, name: title, widget: string, hint: "For example: The launch film" }
@@ -129,6 +129,7 @@ collections:
           - { label: Video file, name: video, widget: file, required: false, hint: "Self-hosted MP4 in /assets/uploads/ (preferred; plays directly with no external embed)." }
           - { label: External link, name: url, widget: string, required: false, hint: "Optional YouTube or Vimeo fallback link.", pattern: ['^(https?://.*)?$', 'Start the link with https://'] }
           - { label: Poster, name: poster, widget: image, hint: "A still from the film, 16:9, about 1600 × 900 pixels." }
+          - { label: Language, name: lang, widget: select, required: false, options: [{ label: English, value: en }, { label: French, value: fr }], hint: "Leave empty for English." }
       - *body
 
   - name: publications
