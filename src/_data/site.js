@@ -60,6 +60,7 @@ export default {
   // site are one Present Lab, and not another organisation with a similar name.
   profiles: [
     "https://www.linkedin.com/company/106882253/",
+    "https://www.youtube.com/@PresentLabOrg",
   ],
 
   // True everywhere except the live site (Netlify sets CONTEXT=production for presentlab.org).
