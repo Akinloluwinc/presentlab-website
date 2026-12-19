@@ -278,6 +278,7 @@ function noteGraph(data, url, page, modified) {
     .map((f) => String(f.href || "").match(/^https:\/\/doi\.org\/(10\.\S+)$/))
     .find(Boolean);
   const licence = licenceUrl(facts.find((f) => /^licen[cs]e$/i.test(f.label || ""))?.text);
+  const externalSameAs = [...new Set([doi?.[0], data.link].filter(Boolean))];
   const file = data.file
     ? { "@type": "MediaObject", contentUrl: abs(data.file), encodingFormat: "application/pdf" }
     : undefined;
@@ -299,7 +300,7 @@ function noteGraph(data, url, page, modified) {
       version: data.version,
       license: licence,
       identifier: doi ? { "@type": "PropertyValue", propertyID: "DOI", value: doi[1] } : undefined,
-      sameAs: doi ? doi[0] : undefined,
+      sameAs: externalSameAs.length === 1 ? externalSameAs[0] : externalSameAs.length > 1 ? externalSameAs : undefined,
       associatedMedia: file,
       isAccessibleForFree: true,
       inLanguage: LANGUAGE,

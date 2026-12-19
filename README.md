@@ -26,7 +26,7 @@ Netlify, with a notes editor at `/admin/` ([Decap CMS](https://decapcms.org/)).
 | Stylesheet, client script, fonts, logos | `src/assets/` |
 | Open Graph social card generator (`1200×630` PNGs) | `src/_og/cards.js` (written to `_site/assets/og/`) |
 | Atom feed, sitemap, robots.txt | `src/feed.njk`, `src/sitemap.njk`, `src/robots.njk` |
-| What search engines and AI assistants read (see below): schema.org data on every page, the sitemap's dates, `/llms.txt`, `/llms-full.txt`, per-page `.md` mirrors and `Accept: text/markdown` negotiation | `src/_seo/`, `src/llms.njk`, `src/llms-full.njk`, `netlify/edge-functions/markdown-negotiation.js`; Present Lab's description, address, geographic scope, subjects and profile links in `src/_data/site.js` |
+| What search engines and AI assistants read (see below): schema.org data on every page, the sitemap's dates, `/llms.txt`, `/llms-full.txt`, per-page `.md` mirrors, `Accept: text/markdown` negotiation and IndexNow deploy pings | `src/_seo/`, `src/llms.njk`, `src/llms-full.njk`, `src/indexnow-key.njk`, `src/_data/indexnow.json`, `netlify/edge-functions/markdown-negotiation.js`, `netlify/plugins/indexnow/`; Present Lab's description, address, geographic scope, subjects and profile links in `src/_data/site.js` |
 | Files uploaded through the editor (PDFs) | `src/assets/uploads/` |
 | A looping animation on a note (only the airports methodology note has one) | `src/notes/<note>.11tydata.js`, video and poster in `src/assets/uploads/` |
 | Films on a note (self-hosted MP4s or YouTube/Vimeo links; only the SIMEX note has them) | the note's `films` (Methods → Films in the editor), videos and posters in `src/assets/uploads/`. A film without a video file or link shows only on deploy previews |
@@ -49,6 +49,7 @@ Netlify, with a notes editor at `/admin/` ([Decap CMS](https://decapcms.org/)).
   served automatically when an AI agent requests a page with `Accept: text/markdown`
   (`netlify/edge-functions/markdown-negotiation.js`).
 - The sitemap gives each page the day its words last changed, read from git when the site is built.
+- After every production deploy on Netlify, `netlify/plugins/indexnow` submits the sitemap's URLs to IndexNow (verified via `/<key>.txt` from `src/_data/indexnow.json`) so Bing and downstream AI search tools pick up updates quickly. Run `npm run indexnow` to trigger a manual ping.
 - `robots.txt` and HTTP `Content-Signal` headers welcome search engines and AI assistants to read
   everything except `/admin/`.
 - When Present Lab has a page elsewhere (a LinkedIn page, a YouTube channel, a Wikidata item), add

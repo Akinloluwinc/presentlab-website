@@ -7,6 +7,9 @@
 [build.environment]
   NODE_VERSION = "22"
 
+[[plugins]]
+  package = "./netlify/plugins/indexnow"
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -35,6 +38,13 @@
   for = "/llms-full.txt"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
+
+# IndexNow ownership key: readable by search engines, omitted from search results.
+[[headers]]
+  for = "/c84e9a1f62b74d039e51a7c4b8f206d9.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    X-Robots-Tag = "noindex"
 
 # Per-page Markdown mirrors for AI agents. Keep search engines indexing the canonical HTML URLs.
 [[headers]]

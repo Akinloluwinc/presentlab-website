@@ -6,7 +6,8 @@
   "scripts": {
     "build": "eleventy",
     "start": "eleventy --serve",
-    "cms": "npx decap-server"
+    "cms": "npx decap-server",
+    "indexnow": "node scripts/ping-indexnow.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "3.1.7",
