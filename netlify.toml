@@ -103,3 +103,23 @@
   from = "/notes/field-notes-from-garki/"
   to = "/notes/ai-evenings-dispatch-01/"
   status = 301
+
+# Two addresses from the website before this one. Search engines still list them and still ask
+# for them, so each forwards to the page that replaced it and no search result ends on "Page not
+# found". /solutions was the old Services page; the practices are now on the home page.
+[[redirects]]
+  from = "/solutions"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/get-started"
+  to = "/about/#contact"
+  status = 301
+
+# Search engines, link previews and AI tools ask for /favicon.ico without reading the page first.
+# Serve them the logo mark that the pages already name as their icon.
+[[redirects]]
+  from = "/favicon.ico"
+  to = "/assets/logo-mark.png"
+  status = 200
