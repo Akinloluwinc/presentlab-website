@@ -1,0 +1,76 @@
+---
+pagination:
+  data: atlasComputed.countries
+  size: 1
+  alias: country
+---
+{%- if country %}
+<article class="wrap entry">
+  <div class="grid">
+    <p class="crumb"><a href="/">Present Lab</a> <span aria-hidden="true">/</span> <a href="/atlas/">The Access Lag Atlas</a> <span aria-hidden="true">/</span> <span>{{ country.name }}</span></p>
+    <h1>{{ country.name }}</h1>
+    <p class="dek">{{ country.subregion }} · ISO-3 {{ country.iso3 }}. {{ country.record_count }} tracked product{% if country.record_count != 1 %}s{% endif %} in The Access Lag Atlas.</p>
+  </div>
+
+  <div class="grid entry-body">
+    <aside class="facts-rail">
+      <dl class="facts">
+        <div>
+          <dt>ISO-3 code</dt>
+          <dd>{{ country.iso3 }}</dd>
+        </div>
+        <div>
+          <dt>Subregion</dt>
+          <dd>{{ country.subregion }}</dd>
+        </div>
+        <div>
+          <dt>Tracked products</dt>
+          <dd>{{ country.record_count }}</dd>
+        </div>
+        <div>
+          <dt>Median approval lag</dt>
+          <dd>{% if country.approval_lag.median_days !== null %}{{ country.approval_lag.median_days }} days ({{ country.approval_lag.median_months }} mo)<span class="tbc">n={{ country.approval_lag.count }}</span>{% else %}—{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Median introduction lag</dt>
+          <dd>{% if country.introduction_lag.median_days !== null %}{{ country.introduction_lag.median_days }} days ({{ country.introduction_lag.median_months }} mo)<span class="tbc">n={{ country.introduction_lag.count }}</span>{% else %}—{% endif %}</dd>
+        </div>
+        <div>
+          <dt>API query</dt>
+          <dd><a href="/api/v1/atlas?country={{ country.iso3 }}">JSON for {{ country.iso3 }}</a></dd>
+        </div>
+      </dl>
+    </aside>
+
+    <div class="prose atlas-main">
+      <h2>Tracked products</h2>
+      <div class="atlas-table-wrap">
+        <table class="reg atlas-table">
+          <caption class="vh">Tracked health products for {{ country.name }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">Category</th>
+              <th scope="col">Status</th>
+              <th scope="col">Approval lag</th>
+              <th scope="col">Introduction lag</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for r in country.records %}
+            <tr>
+              <td class="w"><a class="tl" href="/atlas/products/{{ r.product_slug }}/">{{ r.product_name }}</a></td>
+              <td>{{ r.category }}</td>
+              <td><code>{{ r.country_status }}</code></td>
+              <td>{% if r.approval_lag_days !== null %}{{ r.approval_lag_days }} days{% else %}—{% endif %}</td>
+              <td>{% if r.introduction_lag_days !== null %}{{ r.introduction_lag_days }} days{% else %}—{% endif %}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="filed"><a href="/atlas/">Back to The Access Lag Atlas</a> · <a href="/atlas/methodology/">Methodology</a></p>
+    </div>
+  </div>
+</article>
+{%- endif %}

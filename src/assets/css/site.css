@@ -740,3 +740,18 @@ section{scroll-margin-top:24px}
   .box .sketch{min-height:36px}
 }
 @media print{.shelf,.foot-one p:last-child{display:none}}
+
+/* ---------- The Access Lag Atlas ---------- */
+.atlas-main{grid-column:5/span 8}
+.atlas-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px;padding:18px 0 22px;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+.atlas-stats dt{font-size:14px;line-height:1.35;color:var(--ink-2)}
+.atlas-stats dd{margin-top:4px;font-size:24px;line-height:1.2;font-weight:520;font-variant-numeric:lining-nums tabular-nums}
+.atlas-sub{display:block;font-size:14px;font-weight:400;color:var(--ink-2)}
+.atlas-table-wrap{max-width:none;overflow-x:auto;margin-top:18px}
+.atlas-table{table-layout:auto;font-size:16px}
+.atlas-table th,.atlas-table td{width:auto!important;padding-right:18px}
+.atlas-main code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em}
+@media (max-width:860px){
+  .atlas-main{grid-column:1/-1}
+  .atlas-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -65,6 +65,9 @@ export function lastModified(item, notes = []) {
   if (typeof data.filterType === "string") {
     listed = data.filterType ? notes.filter((n) => n.data.type === data.filterType) : notes;
   }
+  if (typeof item.url === "string" && item.url.startsWith("/atlas/")) {
+    files.push("src/_data/atlas.json", "src/_atlas/engine.js");
+  }
 
   const fromGit = newest([...files.map(lastCommit), ...listed.map((n) => lastModified(n))]);
   return fromGit || item.date;

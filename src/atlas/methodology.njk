@@ -1,0 +1,98 @@
+{%- set m = atlasComputed.methodology -%}
+<article class="wrap entry">
+  <div class="grid">
+    <p class="crumb"><a href="/">Present Lab</a> <span aria-hidden="true">/</span> <a href="/atlas/">The Access Lag Atlas</a> <span aria-hidden="true">/</span> <span>Methodology</span></p>
+    <h1>Methodology</h1>
+    <p class="dek">{{ m.scope }}</p>
+  </div>
+
+  <div class="grid entry-body">
+    <aside class="facts-rail">
+      <dl class="facts">
+        <div>
+          <dt>Dataset</dt>
+          <dd><a href="/atlas/">{{ m.dataset }}</a></dd>
+        </div>
+        <div>
+          <dt>Version</dt>
+          <dd>v{{ m.version }}</dd>
+        </div>
+        <div>
+          <dt>Licence</dt>
+          <dd><a href="{{ m.license_url }}">{{ m.license }}</a></dd>
+        </div>
+        <div>
+          <dt>Schema</dt>
+          <dd><a href="/atlas/data/datapackage.json">Frictionless datapackage.json</a></dd>
+        </div>
+      </dl>
+    </aside>
+
+    <div class="prose atlas-main">
+      {%- if not atlas.published %}
+      <p class="draft-note"><strong>Draft methodology.</strong> Visible in local development and deploy previews while the first dataset release is being compiled.</p>
+      {%- endif %}
+
+      <h2 id="metrics">Metrics and definitions</h2>
+      <ul>
+        {%- for metric in m.metrics %}
+        <li><strong><code>{{ metric.name }}</code></strong> ({{ metric.unit }}): {{ metric.definition }}</li>
+        {%- endfor %}
+      </ul>
+
+      <h2 id="statuses">Country status vocabulary</h2>
+      <p>Every product–country record carries an explicit status so missing public records are never confused with confirmed non-approval.</p>
+      <div class="atlas-table-wrap">
+        <table class="reg atlas-table">
+          <caption class="vh">Country status codes used in The Access Lag Atlas</caption>
+          <thead>
+            <tr>
+              <th scope="col">Status code</th>
+              <th scope="col">Definition</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for s in m.statuses %}
+            <tr>
+              <td class="w"><code>{{ s.code }}</code></td>
+              <td>{{ s.meaning }}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="evidence-grades">Evidence grades</h2>
+      <div class="atlas-table-wrap">
+        <table class="reg atlas-table">
+          <caption class="vh">Documentary evidence grades</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grade</th>
+              <th scope="col">Documentary basis</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for g in m.evidence_grades %}
+            <tr>
+              <td class="w"><code>{{ g.code }}</code></td>
+              <td>{{ g.meaning }}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="limitations">Known limitations</h2>
+      <ul>
+        {%- for item in m.limitations %}
+        <li>{{ item }}</li>
+        {%- endfor %}
+      </ul>
+
+      <h2 id="citation">Citation and corrections</h2>
+      <p>{{ m.citation }}</p>
+      <p>To submit a primary national regulatory document or report a correction, write to <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+    </div>
+  </div>
+</article>

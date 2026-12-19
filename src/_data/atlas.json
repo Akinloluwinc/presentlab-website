@@ -1,0 +1,15 @@
+{
+  "dataset": "The Access Lag Atlas",
+  "subtitle": "How long each vaccine, test and medicine takes to reach each African country after first approval.",
+  "version": "0.1.0-draft",
+  "published": false,
+  "updated": null,
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "doi": "",
+  "citation": "Present Lab. The Access Lag Atlas. https://presentlab.org/atlas/",
+  "methodology_url": "https://presentlab.org/atlas/methodology/",
+  "spatial_coverage": "Africa",
+  "temporal_coverage": "",
+  "records": []
+}

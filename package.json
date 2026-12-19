@@ -7,13 +7,20 @@
     "build": "eleventy",
     "start": "eleventy --serve",
     "cms": "npx decap-server",
-    "indexnow": "node scripts/ping-indexnow.mjs"
+    "indexnow": "node scripts/ping-indexnow.mjs",
+    "atlas:validate": "node scripts/validate-atlas.mjs",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@11ty/eleventy": "3.1.7",
     "@fontsource/source-serif-4": "^5.3.1",
+    "@modelcontextprotocol/sdk": "^1.25.0",
     "@resvg/resvg-wasm": "^2.6.2",
-    "satori": "^0.63.2"
+    "satori": "^0.63.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^3.1.0"
   },
   "engines": {
     "node": ">=20"

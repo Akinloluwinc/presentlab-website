@@ -1,9 +1,13 @@
 // Builds presentlab.org: turns the templates and note files in src/ into the
 // finished site in _site/, which Netlify publishes.
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import products from "./src/_data/products.js";
 import site from "./src/_data/site.js";
+import { deriveAtlasView, getMethodology } from "./src/_atlas/engine.js";
+import { toCsv, toDataPackage, toPublicJson } from "./src/_atlas/exports.js";
+import { validateAtlas } from "./src/_atlas/schema.js";
 import { writeOgCards } from "./src/_og/cards.js";
 import { lastModified } from "./src/_seo/last-modified.js";
 import { cleanMarkdown, markdownUrlFor, writeMarkdownPages } from "./src/_seo/markdown-pages.js";
@@ -49,12 +53,37 @@ export default function (eleventyConfig) {
     return ogState.notes;
   });
 
-  // Build 1200x630 typographic Open Graph social cards into _site/assets/og/, and clean
+  // Build 1200x630 typographic Open Graph social cards into _site/assets/og/, machine-readable
+  // Access Lag Atlas exports into _site/atlas/data/ (when published or in preview), and clean
   // per-page Markdown mirrors (.md) alongside each page for AI agents and Accept: text/markdown.
   eleventyConfig.on("eleventy.after", async ({ dir }) => {
     const work = JSON.parse(readFileSync("src/_data/work.json", "utf8"));
+    const atlas = JSON.parse(readFileSync("src/_data/atlas.json", "utf8"));
+    const validation = validateAtlas(atlas);
+    if (!validation.ok) {
+      throw new Error(`Invalid src/_data/atlas.json:\n- ${validation.errors.join("\n- ")}`);
+    }
+    const atlasComputed = { ...deriveAtlasView(atlas), methodology: getMethodology(atlas) };
+
+    if (atlas.published || site.preview) {
+      const dataDir = join(dir.output, "atlas", "data");
+      mkdirSync(dataDir, { recursive: true });
+      writeFileSync(join(dataDir, "access-lag.csv"), toCsv(atlas), "utf8");
+      writeFileSync(join(dataDir, "access-lag.json"), toPublicJson(atlas), "utf8");
+      writeFileSync(join(dataDir, "datapackage.json"), toDataPackage(atlas, site.url), "utf8");
+    }
+
     await writeOgCards({ outputDir: dir.output, site, practices: ogState.practices, notes: ogState.notes });
-    writeMarkdownPages({ outputDir: dir.output, site, practices: ogState.practices, notes: ogState.notes, products, work });
+    writeMarkdownPages({
+      outputDir: dir.output,
+      site,
+      practices: ogState.practices,
+      notes: ogState.notes,
+      products,
+      work,
+      atlas,
+      atlasComputed,
+    });
   });
 
   // Dates, always in UTC so a note's date never shifts by a day.

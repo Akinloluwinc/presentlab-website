@@ -317,7 +317,163 @@ function writeOut(outputDir, relPath, content) {
   writeFileSync(dest, content, "utf8");
 }
 
-export function writeMarkdownPages({ outputDir, site, practices, notes, products, work }) {
+function renderAtlasHome({ site, atlas, atlasComputed }) {
+  const ov = atlasComputed.overview;
+  const lines = [
+    `# ${atlas.dataset}`,
+    "",
+    `Canonical URL: ${site.url}/atlas/`,
+    "",
+    `> ${atlas.subtitle}`,
+    "",
+    `- **Status:** ${atlas.published ? `Published (v${atlas.version})` : `Draft scaffold (v${atlas.version})`}`,
+    ...(atlas.updated ? [`- **Last updated:** ${atlas.updated}`] : []),
+    `- **Scope:** ${atlas.spatial_coverage}${atlas.temporal_coverage ? ` (${atlas.temporal_coverage})` : ""}`,
+    `- **Licence:** [${atlas.license}](${atlas.license_url})`,
+    ...(atlas.doi ? [`- **DOI:** https://doi.org/${atlas.doi}`] : []),
+    `- **Methodology:** ${site.url}/atlas/methodology/`,
+    `- **CSV download:** ${site.url}/atlas/data/access-lag.csv`,
+    `- **JSON download:** ${site.url}/atlas/data/access-lag.json`,
+    `- **Frictionless schema:** ${site.url}/atlas/data/datapackage.json`,
+    `- **JSON API:** ${site.url}/api/v1/atlas`,
+    `- **MCP server:** ${site.url}/mcp`,
+    "",
+    "## Summary",
+    "",
+    `- Products tracked: ${ov.product_count}`,
+    `- Countries covered: ${ov.country_count}`,
+    `- Median approval lag: ${ov.approval_lag.median_days !== null ? `${ov.approval_lag.median_days} days (${ov.approval_lag.median_months} months, n=${ov.approval_lag.count})` : "No verified dates yet"}`,
+    `- Median introduction lag: ${ov.introduction_lag.median_days !== null ? `${ov.introduction_lag.median_days} days (${ov.introduction_lag.median_months} months, n=${ov.introduction_lag.count})` : "No verified dates yet"}`,
+  ];
+
+  if (atlasComputed.products.length) {
+    lines.push(
+      "",
+      "## Products tracked",
+      "",
+      "| Product | Category | First approval | Median approval lag | Countries |",
+      "| --- | --- | --- | --- | --- |",
+      ...atlasComputed.products.map(
+        (p) =>
+          `| [${tableCell(p.name)}](${abs(p.url, site.url)}) | ${tableCell(p.category)} (${tableCell(p.disease_area)}) | ${p.first_approval_date} (${tableCell(p.first_approval_authority)}) | ${p.approval_lag.median_days !== null ? `${p.approval_lag.median_days} days` : "—"} | ${p.record_count} |`,
+      ),
+    );
+  }
+
+  if (atlasComputed.countries.length) {
+    lines.push(
+      "",
+      "## Countries covered",
+      "",
+      "| Country | ISO-3 | Subregion | Tracked products | Median approval lag |",
+      "| --- | --- | --- | --- | --- |",
+      ...atlasComputed.countries.map(
+        (c) =>
+          `| [${tableCell(c.name)}](${abs(c.url, site.url)}) | ${c.iso3} | ${tableCell(c.subregion)} | ${c.record_count} | ${c.approval_lag.median_days !== null ? `${c.approval_lag.median_days} days` : "—"} |`,
+      ),
+    );
+  }
+
+  lines.push("", `Citation: ${atlas.citation}`, "", `Contact: ${site.email}`);
+  return `${lines.join("\n")}\n`;
+}
+
+function renderAtlasMethodology({ site, atlas, atlasComputed }) {
+  const m = atlasComputed.methodology;
+  const lines = [
+    `# ${m.title}`,
+    "",
+    `Canonical URL: ${site.url}/atlas/methodology/`,
+    "",
+    `> ${m.scope}`,
+    "",
+    `- **Dataset:** [${m.dataset}](${site.url}/atlas/) (v${m.version})`,
+    `- **Licence:** [${m.license}](${m.license_url})`,
+    `- **Frictionless schema:** ${site.url}/atlas/data/datapackage.json`,
+    "",
+    "## Metrics and definitions",
+    "",
+    ...m.metrics.map((metric) => `- **\`${metric.name}\`** (${metric.unit}): ${metric.definition}`),
+    "",
+    "## Country status vocabulary",
+    "",
+    "| Status code | Definition |",
+    "| --- | --- |",
+    ...m.statuses.map((s) => `| \`${s.code}\` | ${tableCell(s.meaning)} |`),
+    "",
+    "## Evidence grades",
+    "",
+    "| Grade | Documentary basis |",
+    "| --- | --- |",
+    ...m.evidence_grades.map((g) => `| \`${g.code}\` | ${tableCell(g.meaning)} |`),
+    "",
+    "## Known limitations",
+    "",
+    ...m.limitations.map((item) => `- ${item}`),
+    "",
+    "## Citation",
+    "",
+    m.citation,
+    "",
+    `Contact: ${site.email}`,
+  ];
+  return `${lines.join("\n")}\n`;
+}
+
+function renderAtlasProduct(product, { site, atlas }) {
+  const lines = [
+    `# ${product.name} — ${atlas.dataset}`,
+    "",
+    `Canonical URL: ${abs(product.url, site.url)}`,
+    "",
+    `- **Category:** ${product.category} (${product.disease_area})`,
+    `- **First global approval:** ${product.first_approval_date} (${product.first_approval_authority})`,
+    ...(product.who_pq_date ? [`- **WHO PQ / EUL:** ${product.who_pq_date}`] : []),
+    `- **Median approval lag:** ${product.approval_lag.median_days !== null ? `${product.approval_lag.median_days} days (${product.approval_lag.median_months} months, IQR ${product.approval_lag.iqr_days} days, n=${product.approval_lag.count})` : "No verified dates"}`,
+    `- **Median introduction lag:** ${product.introduction_lag.median_days !== null ? `${product.introduction_lag.median_days} days (${product.introduction_lag.median_months} months, IQR ${product.introduction_lag.iqr_days} days, n=${product.introduction_lag.count})` : "No verified dates"}`,
+    `- **API query:** ${site.url}/api/v1/atlas?product=${product.slug}`,
+    "",
+    "## Country records",
+    "",
+    "| Country | ISO-3 | Status | Approval lag (days) | Introduction lag (days) | Evidence |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...product.records.map((r) => {
+      const ev = r.source_url ? `[${r.evidence_grade}](${r.source_url})` : r.evidence_grade;
+      return `| [${tableCell(r.country_name)}](${site.url}/atlas/countries/${r.country_iso3.toLowerCase()}/) | ${r.country_iso3} | \`${r.country_status}\` | ${r.approval_lag_days ?? "—"} | ${r.introduction_lag_days ?? "—"} | ${ev} |`;
+    }),
+    "",
+    `Back to [${atlas.dataset}](${site.url}/atlas/) · [Methodology](${site.url}/atlas/methodology/)`,
+  ];
+  return `${lines.join("\n")}\n`;
+}
+
+function renderAtlasCountry(country, { site, atlas }) {
+  const lines = [
+    `# ${country.name} (${country.iso3}) — ${atlas.dataset}`,
+    "",
+    `Canonical URL: ${abs(country.url, site.url)}`,
+    "",
+    `- **Subregion:** ${country.subregion}`,
+    `- **Tracked products:** ${country.record_count}`,
+    `- **Median approval lag:** ${country.approval_lag.median_days !== null ? `${country.approval_lag.median_days} days (${country.approval_lag.median_months} months, n=${country.approval_lag.count})` : "—"}`,
+    `- **Median introduction lag:** ${country.introduction_lag.median_days !== null ? `${country.introduction_lag.median_days} days (${country.introduction_lag.median_months} months, n=${country.introduction_lag.count})` : "—"}`,
+    `- **API query:** ${site.url}/api/v1/atlas?country=${country.iso3}`,
+    "",
+    "## Tracked products",
+    "",
+    "| Product | Category | Status | Approval lag (days) | Introduction lag (days) |",
+    "| --- | --- | --- | --- | --- |",
+    ...country.records.map(
+      (r) =>
+        `| [${tableCell(r.product_name)}](${site.url}/atlas/products/${r.product_slug}/) | ${tableCell(r.category)} | \`${r.country_status}\` | ${r.approval_lag_days ?? "—"} | ${r.introduction_lag_days ?? "—"} |`,
+    ),
+    "",
+    `Back to [${atlas.dataset}](${site.url}/atlas/) · [Methodology](${site.url}/atlas/methodology/)`,
+  ];
+  return `${lines.join("\n")}\n`;
+}
+
+export function writeMarkdownPages({ outputDir, site, practices, notes, products, work, atlas, atlasComputed }) {
   writeOut(outputDir, "/index.md", renderHome({ site, practices, products }));
   writeOut(outputDir, "/about.md", renderAbout({ site, notes, work }));
 
@@ -334,5 +490,16 @@ export function writeMarkdownPages({ outputDir, site, practices, notes, products
   for (const note of notes || []) {
     const target = markdownUrlFor(note.url);
     if (target) writeOut(outputDir, target, renderNote(note, { site }));
+  }
+
+  if (atlas && atlasComputed && (atlas.published || site.preview)) {
+    writeOut(outputDir, "/atlas.md", renderAtlasHome({ site, atlas, atlasComputed }));
+    writeOut(outputDir, "/atlas/methodology.md", renderAtlasMethodology({ site, atlas, atlasComputed }));
+    for (const product of atlasComputed.products || []) {
+      writeOut(outputDir, `/atlas/products/${product.slug}.md`, renderAtlasProduct(product, { site, atlas }));
+    }
+    for (const country of atlasComputed.countries || []) {
+      writeOut(outputDir, `/atlas/countries/${country.slug}.md`, renderAtlasCountry(country, { site, atlas }));
+    }
   }
 }

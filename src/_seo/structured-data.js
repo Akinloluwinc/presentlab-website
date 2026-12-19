@@ -389,6 +389,92 @@ export function structuredData(data) {
     const steps = [[site.name, "/"], ["Notes", "/notes/"]];
     if (kind) steps.push([kind.plural, page.url]);
     graph.push(breadcrumb(url, steps));
+  } else if (data.section === "atlas") {
+    const atlas = data.atlas || {};
+    const datasetId = abs("/atlas/#dataset");
+    if (page.url === "/atlas/") {
+      const doiUrl = atlas.doi ? `https://doi.org/${atlas.doi}` : undefined;
+      webpage.mainEntity = { "@id": datasetId };
+      webpage.breadcrumb = { "@id": `${url}#breadcrumb` };
+      graph.push(
+        {
+          "@type": "Dataset",
+          "@id": datasetId,
+          name: atlas.dataset || "The Access Lag Atlas",
+          description: atlas.subtitle || data.metaDescription,
+          url: abs("/atlas/"),
+          version: atlas.version,
+          datePublished: atlas.updated || undefined,
+          dateModified: atlas.updated || isoDate(modified),
+          license: atlas.license_url || "https://creativecommons.org/licenses/by/4.0/",
+          isAccessibleForFree: true,
+          creator: { "@id": ORGANIZATION },
+          publisher: { "@id": ORGANIZATION },
+          identifier: atlas.doi ? { "@type": "PropertyValue", propertyID: "DOI", value: atlas.doi } : undefined,
+          sameAs: doiUrl,
+          spatialCoverage: { "@type": "Place", name: atlas.spatial_coverage || "Africa" },
+          temporalCoverage: atlas.temporal_coverage || undefined,
+          variableMeasured: [
+            { "@type": "PropertyValue", name: "First global regulatory approval date" },
+            { "@type": "PropertyValue", name: "National regulatory approval date" },
+            { "@type": "PropertyValue", name: "National introduction date" },
+            { "@type": "PropertyValue", name: "Approval lag (days)" },
+            { "@type": "PropertyValue", name: "Introduction lag (days)" },
+            { "@type": "PropertyValue", name: "Product category", description: "vaccine, diagnostic, or medicine" },
+          ],
+          distribution: [
+            { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: abs("/atlas/data/access-lag.csv") },
+            { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: abs("/atlas/data/access-lag.json") },
+            { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: abs("/atlas/data/datapackage.json") },
+          ],
+          measurementTechnique: abs("/atlas/methodology/"),
+          inLanguage: LANGUAGE,
+          mainEntityOfPage: { "@id": `${url}#webpage` },
+        },
+        breadcrumb(url, [[site.name, "/"], [atlas.dataset || "The Access Lag Atlas", "/atlas/"]]),
+      );
+    } else if (page.url === "/atlas/methodology/") {
+      webpage.mainEntity = { "@id": `${url}#article` };
+      webpage.breadcrumb = { "@id": `${url}#breadcrumb` };
+      graph.push(
+        {
+          "@type": "TechArticle",
+          "@id": `${url}#article`,
+          headline: `Methodology — ${atlas.dataset || "The Access Lag Atlas"}`,
+          description: data.metaDescription,
+          url,
+          author: [{ "@id": ORGANIZATION }],
+          publisher: { "@id": ORGANIZATION },
+          version: atlas.version,
+          license: atlas.license_url || "https://creativecommons.org/licenses/by/4.0/",
+          isAccessibleForFree: true,
+          inLanguage: LANGUAGE,
+          about: { "@id": datasetId },
+          mainEntityOfPage: { "@id": `${url}#webpage` },
+        },
+        breadcrumb(url, [[site.name, "/"], [atlas.dataset || "The Access Lag Atlas", "/atlas/"], ["Methodology", page.url]]),
+      );
+    } else if (data.product) {
+      webpage.about = { "@id": datasetId };
+      webpage.breadcrumb = { "@id": `${url}#breadcrumb` };
+      graph.push(
+        breadcrumb(url, [
+          [site.name, "/"],
+          [atlas.dataset || "The Access Lag Atlas", "/atlas/"],
+          [data.product.name, page.url],
+        ]),
+      );
+    } else if (data.country) {
+      webpage.about = { "@id": datasetId };
+      webpage.breadcrumb = { "@id": `${url}#breadcrumb` };
+      graph.push(
+        breadcrumb(url, [
+          [site.name, "/"],
+          [atlas.dataset || "The Access Lag Atlas", "/atlas/"],
+          [data.country.name, page.url],
+        ]),
+      );
+    }
   } else if (data.section === "notes" && data.type) {
     const kind = site.typeList.find((t) => t.key === data.type);
     const { mainEntity, nodes, videoRefs } = noteGraph(data, url, page, modified);

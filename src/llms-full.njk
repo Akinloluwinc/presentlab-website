@@ -59,6 +59,22 @@ Findings and procedures belong to the institutions we support. We publish them o
 - [{{ item.name | safe }}]({% if item.url.startsWith('/') %}{{ site.url }}{% endif %}{{ item.url }}) ({{ item.kind | safe }}{% if item.status %}, {{ item.status | lower | safe }}{% endif %}): {{ item.line | safe }}
 {% endif -%}
 {% endfor %}
+{% if atlas.published -%}
+## Data & API — {{ atlas.dataset | safe }}
+
+{{ site.url }}/atlas/
+
+{{ atlas.subtitle | safe }} Version {{ atlas.version | safe }}{% if atlas.updated %} (updated {{ atlas.updated }}){% endif %}. Licence: {{ atlas.license | safe }} ({{ atlas.license_url }}).{% if atlas.doi %} DOI: https://doi.org/{{ atlas.doi }}.{% endif %}
+
+- Products tracked: {{ atlasComputed.overview.product_count }} · Countries covered: {{ atlasComputed.overview.country_count }} · Records: {{ atlasComputed.overview.record_count }}
+- Methodology: {{ site.url }}/atlas/methodology/
+- CSV: {{ site.url }}/atlas/data/access-lag.csv
+- JSON: {{ site.url }}/atlas/data/access-lag.json
+- Frictionless schema: {{ site.url }}/atlas/data/datapackage.json
+- JSON API: {{ site.url }}/api/v1/atlas
+- Read-only MCP server (Streamable HTTP): {{ site.url }}/mcp
+
+{% endif -%}
 ## Notes
 
 {% for note in collections.notes -%}

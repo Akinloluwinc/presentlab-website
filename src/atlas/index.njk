@@ -1,0 +1,152 @@
+{%- set ov = atlasComputed.overview -%}
+<article class="wrap entry">
+  <div class="grid">
+    <p class="crumb"><a href="/">Present Lab</a> <span aria-hidden="true">/</span> <span>The Access Lag Atlas</span></p>
+    <h1>{{ atlas.dataset }}</h1>
+    <p class="dek">{{ atlas.subtitle }}</p>
+  </div>
+
+  <div class="grid entry-body">
+    <aside class="facts-rail">
+      <dl class="facts">
+        <div>
+          <dt>Status</dt>
+          <dd>{% if atlas.published %}Published · v{{ atlas.version }}{% else %}Draft scaffold · v{{ atlas.version }}{% endif %}</dd>
+        </div>
+        {%- if atlas.updated %}
+        <div>
+          <dt>Last updated</dt>
+          <dd><time datetime="{{ atlas.updated }}">{{ atlas.updated }}</time></dd>
+        </div>
+        {%- endif %}
+        <div>
+          <dt>Scope</dt>
+          <dd>{{ atlas.spatial_coverage }}{% if atlas.temporal_coverage %} · {{ atlas.temporal_coverage }}{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Licence</dt>
+          <dd><a href="{{ atlas.license_url }}">{{ atlas.license }}</a></dd>
+        </div>
+        {%- if atlas.doi %}
+        <div>
+          <dt>DOI</dt>
+          <dd><a href="https://doi.org/{{ atlas.doi }}">{{ atlas.doi }}</a></dd>
+        </div>
+        {%- endif %}
+        <div>
+          <dt>Methodology</dt>
+          <dd><a href="/atlas/methodology/">Definitions, sources &amp; caveats</a></dd>
+        </div>
+        <div>
+          <dt>Data downloads</dt>
+          <dd>
+            <span class="l2"><a href="/atlas/data/access-lag.csv">CSV table</a></span>
+            <span class="l2"><a href="/atlas/data/access-lag.json">JSON bundle</a></span>
+            <span class="l2"><a href="/atlas/data/datapackage.json">Frictionless schema</a></span>
+          </dd>
+        </div>
+        <div>
+          <dt>Programmatic access</dt>
+          <dd>
+            <span class="l2"><a href="/api/v1/atlas">JSON API (<code>/api/v1/atlas</code>)</a></span>
+            <span class="l2">MCP server (<code>{{ site.url }}/mcp</code>)</span>
+          </dd>
+        </div>
+      </dl>
+    </aside>
+
+    <div class="prose atlas-main">
+      {%- if not atlas.published %}
+      <p class="draft-note"><strong>Unpublished scaffold.</strong> This page is visible in local development and deploy previews only. No records have been published yet; production builds keep <code>/atlas/</code>, <code>/api/v1/atlas</code> and <code>/mcp</code> offline until verified data is added and <code>published</code> is set to <code>true</code> in <code>src/_data/atlas.json</code>.</p>
+      {%- endif %}
+
+      <dl class="atlas-stats" aria-label="Continental summary">
+        <div>
+          <dt>Products tracked</dt>
+          <dd>{{ ov.product_count }}</dd>
+        </div>
+        <div>
+          <dt>Countries covered</dt>
+          <dd>{{ ov.country_count }}</dd>
+        </div>
+        <div>
+          <dt>Median approval lag</dt>
+          <dd>{% if ov.approval_lag.median_days !== null %}{{ ov.approval_lag.median_days }} days <span class="atlas-sub">({{ ov.approval_lag.median_months }} mo · n={{ ov.approval_lag.count }})</span>{% else %}—{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Median introduction lag</dt>
+          <dd>{% if ov.introduction_lag.median_days !== null %}{{ ov.introduction_lag.median_days }} days <span class="atlas-sub">({{ ov.introduction_lag.median_months }} mo · n={{ ov.introduction_lag.count }})</span>{% else %}—{% endif %}</dd>
+        </div>
+      </dl>
+
+      {%- if atlasComputed.products.length %}
+      <h2 id="products">Products tracked</h2>
+      <div class="atlas-table-wrap">
+        <table class="reg atlas-table">
+          <caption class="vh">Tracked vaccines, diagnostics and medicines in The Access Lag Atlas</caption>
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">Category</th>
+              <th scope="col">First approval</th>
+              <th scope="col">Median approval lag</th>
+              <th scope="col">Countries</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for p in atlasComputed.products %}
+            <tr>
+              <td class="w"><a class="tl" href="{{ p.url }}">{{ p.name }}</a></td>
+              <td>{{ p.category }} · {{ p.disease_area }}</td>
+              <td>{{ p.first_approval_date }} <span class="y">({{ p.first_approval_authority }})</span></td>
+              <td>{% if p.approval_lag.median_days !== null %}{{ p.approval_lag.median_days }} days{% else %}—{% endif %}</td>
+              <td>{{ p.record_count }}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      {%- else %}
+      <h2 id="data-pipeline">Preparing the first release</h2>
+      <p>No product–country records are loaded yet. When verified regulatory and introduction records are added to <code>src/_data/atlas.json</code> and validated with <code>npm run atlas:validate</code>, this build automatically generates:</p>
+      <ul>
+        <li>One crawlable HTML and Markdown page per product (<code>/atlas/products/&lt;slug&gt;/</code>) and per African country (<code>/atlas/countries/&lt;iso3&gt;/</code>).</li>
+        <li>Tidy CSV, versioned JSON, and Frictionless Data Package distributions under <code>/atlas/data/</code>.</li>
+        <li><code>schema.org/Dataset</code> structured data linked to Present Lab and any release Zenodo DOI.</li>
+        <li>A filtered JSON API at <code>/api/v1/atlas</code> and a stateless read-only MCP server at <code>/mcp</code>.</li>
+      </ul>
+      {%- endif %}
+
+      {%- if atlasComputed.countries.length %}
+      <h2 id="countries">Countries covered</h2>
+      <div class="atlas-table-wrap">
+        <table class="reg atlas-table">
+          <caption class="vh">African countries covered in The Access Lag Atlas</caption>
+          <thead>
+            <tr>
+              <th scope="col">Country</th>
+              <th scope="col">Subregion</th>
+              <th scope="col">Tracked products</th>
+              <th scope="col">Median approval lag</th>
+              <th scope="col">Median introduction lag</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for c in atlasComputed.countries %}
+            <tr>
+              <td class="w"><a class="tl" href="{{ c.url }}">{{ c.name }}</a> <span class="y">({{ c.iso3 }})</span></td>
+              <td>{{ c.subregion }}</td>
+              <td>{{ c.record_count }}</td>
+              <td>{% if c.approval_lag.median_days !== null %}{{ c.approval_lag.median_days }} days{% else %}—{% endif %}</td>
+              <td>{% if c.introduction_lag.median_days !== null %}{{ c.introduction_lag.median_days }} days{% else %}—{% endif %}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      {%- endif %}
+
+      <p class="filed">Citation: {{ atlas.citation }} · Questions or primary regulatory corrections: <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+    </div>
+  </div>
+</article>

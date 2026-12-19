@@ -97,7 +97,7 @@ export default async (request) => {
 
 export const config = {
   path: "/*",
-  excludedPath: ["/assets/*", "/admin/*"],
+  excludedPath: ["/assets/*", "/admin/*", "/api/*", "/mcp"],
   header: { accept: "text/markdown" },
   onError: "bypass",
 };

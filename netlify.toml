@@ -59,6 +59,37 @@
     Content-Type = "text/markdown; charset=utf-8"
     X-Robots-Tag = "noindex"
 
+[[headers]]
+  for = "/atlas/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/atlas/products/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/atlas/countries/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    X-Robots-Tag = "noindex"
+
+# Machine-readable Access Lag Atlas downloads.
+[[headers]]
+  for = "/atlas/data/*.csv"
+  [headers.values]
+    Content-Type = "text/csv; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/atlas/data/*.json"
+  [headers.values]
+    Content-Type = "application/json; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
 # Fonts, logos and uploaded files rarely change. The stylesheet gets a new
 # address (?v=...) whenever it changes, so caching it for a week is safe too.
 [[headers]]

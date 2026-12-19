@@ -34,6 +34,18 @@ Events Present Lab hosts, methods it is developing, and what it publishes, newes
 {% for note in collections.notes -%}
 - [{{ note.data.title | safe }}]({{ site.url }}{{ note.url }}) ({{ note.data.type | typeLabel }}, {{ note.date | monthYear }}): {{ note.data.dek | safe }}{% if note.data.nextEvening %} Next: {{ note.data.nextEvening.when | safe }} ({{ note.data.nextEvening.date }}).{% endif %}{% if note.data.app %} Runs at {{ note.data.app }}.{% endif %}{% if note.data.demo %} Demo: {{ note.data.demo }}.{% endif %}
 {% endfor %}
+{% if atlas.published -%}
+## Data & API
+
+- [{{ atlas.dataset | safe }}]({{ site.url }}/atlas/) (v{{ atlas.version | safe }}): {{ atlas.subtitle | safe }}
+- [Methodology]({{ site.url }}/atlas/methodology/): metric definitions, status codes, evidence grades and limitations
+- [CSV download]({{ site.url }}/atlas/data/access-lag.csv): tidy product × country table (UTF-8)
+- [JSON bundle]({{ site.url }}/atlas/data/access-lag.json): versioned records with citation and methodology URL
+- [Frictionless Data Package]({{ site.url }}/atlas/data/datapackage.json): machine-readable column schema and units
+- [JSON API]({{ site.url }}/api/v1/atlas): filtered queries (`?country=NGA&category=vaccine&product=...`, `?view=summary`, `?view=methodology`)
+- [MCP server]({{ site.url }}/mcp): read-only Streamable HTTP Model Context Protocol server (`query_access_lag`, `summarize_product`, `compare_countries`, `get_atlas_methodology`)
+
+{% endif -%}
 ## Optional
 
 - [About Present Lab]({{ site.url }}/about/): the five-step method, selected work register and contact details ([Markdown]({{ site.url }}/about.md))
