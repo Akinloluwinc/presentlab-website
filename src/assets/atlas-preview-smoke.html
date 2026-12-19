@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Atlas preview smoke test</title><h1>Atlas preview smoke test</h1><pre id="out">Running…</pre><script type="module">
+const out=document.querySelector('#out');out.textContent='';
+const log=s=>out.textContent+=s+'\n';
+const check=(label,ok)=>{log((ok?'PASS ':'FAIL ')+label);if(!ok)throw Error(label)};
+try{
+if(!/^deploy-preview-\d+--presentlab-org\.netlify\.app$/.test(location.hostname))throw Error('Preview only');
+const api='/api/v1/atlas', read=(url,opts={})=>fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000),...opts});
+const get=await read(api+'?country=NGA'), data=await get.json();
+check('API GET 200: draft, filtered, no records, no cache or indexing',get.status===200&&data.published===false&&data.filters.country==='NGA'&&data.records.length===0&&get.headers.get('x-robots-tag')?.includes('noindex')&&get.headers.get('cache-control')?.includes('no-store'));
+const head=await read(api,{method:'HEAD'});
+check('API HEAD 200 with empty body',head.status===200&&!(await head.text()));
+const bad=await read(api+'?limit=0');
+check('API rejects invalid limit (400)',bad.status===400&&(await bad.json()).error==='invalid_limit');
+let v='2025-03-26';
+const rpc=async(method,id,params={})=>{
+ const r=await read('/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream','MCP-Protocol-Version':v},body:JSON.stringify({jsonrpc:'2.0',method,...(id==null?{}:{id}),params})});
+ if(!r.ok) throw Error(method+' HTTP '+r.status);
+ if(id==null) return;
+ const raw=await r.text(), msg=r.headers.get('content-type')?.includes('text/event-stream')?JSON.parse(raw.split('\n').find(s=>s.startsWith('data: ')).slice(6)):JSON.parse(raw);
+ if(msg.id!==id||msg.error)throw Error(method+' returned a JSON-RPC error');
+ return msg.result;
+};
+const init=await rpc('initialize',1,{protocolVersion:v,capabilities:{},clientInfo:{name:'preview-smoke',version:'1.0.0'}});
+check('MCP initializes',init.serverInfo?.name==='presentlab-access-lag-atlas'&&!!init.protocolVersion);v=init.protocolVersion;
+await rpc('notifications/initialized',null);
+const {tools}=await rpc('tools/list',2);
+check('MCP lists all four read-only Atlas tools',tools.length===4&&['query_access_lag','summarize_product','compare_countries','get_atlas_methodology'].every(name=>tools.some(t=>t.name===name)));
+const call=async(name,id,args)=>{const x=await rpc('tools/call',id,{name,arguments:args});if(x.isError)throw Error(name+' failed');return JSON.parse(x.content[0].text)};
+const method=await call('get_atlas_methodology',3,{});
+check('MCP returns methodology',Array.isArray(method.metrics)&&method.metrics.length===3);
+const q=await call('query_access_lag',4,{country:'NGA'});
+check('MCP and API agree on empty draft and filter',q.version===data.version&&q.filters.country===data.filters.country&&q.total_matches===0&&q.records.length===0);
+const product=await call('summarize_product',5,{product:'not-in-draft'});
+check('MCP missing-product result',product.found===false&&product.available_products.length===0);
+const cmp=await call('compare_countries',6,{countries:['NGA','GHA']});
+check('MCP country comparison returns draft response',Array.isArray(cmp.comparisons));
+log('ALL CHECKS PASSED');
+}catch(e){log('STOP: '+e.message)}
+</script></html>
