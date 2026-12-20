@@ -14,13 +14,18 @@
 //   notes             an event (and the next one, if set), software (a note with an `app`),
 //                     a technical article (other methods) or an article (publications)
 import site from "../_data/site.js";
-import { lastModified } from "./last-modified.js";
+import { lastModified, lastPublished } from "./last-modified.js";
 
 const LANGUAGE = "en-GB";
 const abs = (path) => new URL(path, site.url).href;
 const ORGANIZATION = abs("/#organization");
 const WEBSITE = abs("/#website");
 const isoDate = (date) => (date instanceof Date && !isNaN(date) ? date.toISOString().slice(0, 10) : undefined);
+// A moment as an ISO 8601 date and time with its time zone, to the second, in UTC
+// ("2026-12-19T18:00:37+00:00"). Google wants a video's uploadDate written this way and warns in
+// Search Console when the time or the zone is missing.
+const isoDateTime = (date) =>
+  date instanceof Date && !isNaN(date) ? date.toISOString().replace(/\.\d{3}Z$/, "+00:00") : undefined;
 
 // Drops empty values, so a missing field leaves no trace in the output.
 function clean(value) {
@@ -171,7 +176,12 @@ function licenceUrl(text) {
 
 // A note's films, with the ids the page gives them: film-1, film-2… for films in English and
 // film-fr-1, film-fr-2… for films in French (a film that names no language is in English).
-function videosOf(data, url, published) {
+//
+// A film's uploadDate is when the film now at its address went up. Films are replaced in place
+// under the same file name, so that is the last time its video file changed on the published
+// site (see last-modified.js). A film that is only a link, or a copy of the site without its git
+// history, takes the note's own date.
+function videosOf(data, url, noteDate) {
   const films = (data.films || []).filter((f) => f && f.poster && (f.video || f.url));
   const subject = data.software?.name || data.title;
   const counts = {};
@@ -180,6 +190,7 @@ function videosOf(data, url, published) {
     counts[lang] = (counts[lang] || 0) + 1;
     const id = lang === "en" ? `film-${counts[lang]}` : `film-${lang}-${counts[lang]}`;
     const about = lang === "fr" ? `, un film sur ${subject || site.name} en français` : ` for ${subject || site.name}`;
+    const uploaded = (f.video && lastPublished(`src${f.video}`)) || noteDate;
     return {
       "@type": "VideoObject",
       "@id": `${url}#${id}`,
@@ -189,7 +200,7 @@ function videosOf(data, url, published) {
       contentUrl: f.video ? abs(f.video) : undefined,
       embedUrl: f.url || undefined,
       duration: isoDuration(f.length),
-      uploadDate: published,
+      uploadDate: isoDateTime(uploaded),
       publisher: { "@id": ORGANIZATION },
       inLanguage: lang,
     };
@@ -204,7 +215,7 @@ function noteGraph(data, url, page, modified) {
   const facts = data.extraFacts || [];
   const published = isoDate(page.date);
   const updated = modified && isoDate(modified) > published ? isoDate(modified) : undefined;
-  const videos = videosOf(data, url, published);
+  const videos = videosOf(data, url, page.date);
   const videoRefs = videos.length ? videos.map((v) => ({ "@id": v["@id"] })) : undefined;
 
   if (data.type === "event") {
