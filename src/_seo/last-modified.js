@@ -1,4 +1,5 @@
-// When each page's words last changed, for the sitemap and the pages' schema.org data.
+// When each page's words last changed, for the sitemap and the pages' schema.org data, and when
+// each film went up, for its uploadDate (see lastPublished below).
 //
 // The date is the last commit that touched the page's own files: its template or Markdown file,
 // a note's .11tydata.js file, and the data a page lists (the notes on a notes page, the work
@@ -9,28 +10,43 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 
-// Every file's last commit, read from git once per build: file path -> date.
+// One git log of src/, read once per build: file path -> date of the newest commit listed for it.
+function readLog(options) {
+  const dates = new Map();
+  try {
+    const log = execFileSync("git", ["log", ...options, "--relative", "--name-only", "--format=%x00%cI", "--", "src"], {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    let date = null;
+    for (const line of log.split("\n")) {
+      if (line.startsWith("\0")) date = new Date(line.slice(1));
+      else if (line && date && !(dates.get(line) > date)) dates.set(line, date);
+    }
+  } catch {
+    // No git, or not a repository: callers fall back to their own dates.
+  }
+  return dates;
+}
+
+// Every file's last commit: file path -> date.
 let commits = null;
 
 function lastCommit(path) {
-  if (!commits) {
-    commits = new Map();
-    try {
-      const log = execFileSync("git", ["log", "--relative", "--name-only", "--format=%x00%cI", "--", "src"], {
-        encoding: "utf8",
-        maxBuffer: 64 * 1024 * 1024,
-        stdio: ["ignore", "pipe", "ignore"],
-      });
-      let date = null;
-      for (const line of log.split("\n")) {
-        if (line.startsWith("\0")) date = new Date(line.slice(1));
-        else if (line && date && !(commits.get(line) > date)) commits.set(line, date);
-      }
-    } catch {
-      // No git, or not a repository: pages fall back to their own dates below.
-    }
-  }
+  commits ??= readLog([]);
   return commits.get(path) || null;
+}
+
+// When a file last changed on the published site: the newest commit that touched it on the built
+// branch's own line of history (main, for the live site). For a pull request, including a draft
+// from the editor at /admin/, that is the merge, when Netlify published the change, not the
+// commit on its branch, which can be days older. Null where git can't say.
+let published = null;
+
+export function lastPublished(path) {
+  published ??= readLog(["--first-parent"]);
+  return published.get(path) || null;
 }
 
 const newest = (dates) => dates.filter(Boolean).reduce((a, b) => (b > a ? b : a), null);
