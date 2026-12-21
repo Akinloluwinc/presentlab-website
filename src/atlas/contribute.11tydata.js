@@ -1,4 +1,5 @@
 export default {
+  ogImage: "/assets/og/atlas-contribute.png",
   eleventyComputed: {
     permalink: (data) => (data.atlas?.published || data.site?.preview ? "/atlas/contribute/" : false),
     metaTitle: (data) => `Contribute data — ${data.atlas.dataset} — ${data.site.name}`,

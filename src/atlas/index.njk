@@ -85,36 +85,79 @@
 
       {%- if atlasComputed.products.length %}
       <h2 id="products">Products tracked</h2>
-      <div class="atlas-table-wrap">
-        <table class="reg atlas-table">
-          <caption class="vh">Tracked vaccines, diagnostics and medicines in The Access Lag Atlas</caption>
-          <thead>
-            <tr>
-              <th scope="col">Product</th>
-              <th scope="col">Category</th>
-              <th scope="col">First approval</th>
-              <th scope="col">Median approval lag</th>
-              <th scope="col">Countries</th>
-            </tr>
-          </thead>
-          <tbody>
-            {%- for p in atlasComputed.products %}
-            <tr>
-              <td class="w"><a class="tl" href="{{ p.url }}">{{ p.name }}</a></td>
-              <td>{{ p.category }} · {{ p.disease_area }}</td>
-              <td>{{ p.first_approval_date }} <span class="y">({{ p.first_approval_authority }})</span></td>
-              <td>{% if p.approval_lag.median_days !== null %}{{ p.approval_lag.median_days }} days{% else %}—{% endif %}</td>
-              <td>{{ p.record_count }}</td>
-            </tr>
-            {%- endfor %}
-          </tbody>
-        </table>
+      <div class="atlas-explorer" data-atlas-explorer="products" data-default-sort="name:asc" data-item-singular="product" data-item-plural="products">
+        <div class="atlas-controls" hidden>
+          <div class="atlas-field atlas-field--grow">
+            <label for="atlas-products-search">Search products</label>
+            <input id="atlas-products-search" type="search" data-filter-search placeholder="Product, disease, authority…" autocomplete="off">
+          </div>
+          <div class="atlas-field">
+            <label for="atlas-products-category">Category</label>
+            <select id="atlas-products-category" data-filter-select="category">
+              <option value="">All categories</option>
+              <option value="vaccine">Vaccines</option>
+              <option value="diagnostic">Diagnostics</option>
+              <option value="medicine">Medicines</option>
+            </select>
+          </div>
+          <div class="atlas-field">
+            <label for="atlas-products-sort">Sort by</label>
+            <select id="atlas-products-sort" data-sort-select>
+              <option value="name:asc" data-sort-type="text">Product (A–Z)</option>
+              <option value="approvalLag:desc" data-sort-type="number">Longest approval lag</option>
+              <option value="approvalLag:asc" data-sort-type="number">Shortest approval lag</option>
+              <option value="count:desc" data-sort-type="number">Most countries tracked</option>
+              <option value="firstApproval:desc" data-sort-type="date">Newest first approval</option>
+              <option value="firstApproval:asc" data-sort-type="date">Oldest first approval</option>
+            </select>
+          </div>
+        </div>
+        <div class="atlas-controls-bar" hidden>
+          <p class="atlas-status" data-explorer-status aria-live="polite"></p>
+          <button type="button" class="atlas-reset" data-filter-reset hidden>Reset filters</button>
+        </div>
+        <div class="atlas-table-wrap">
+          <table class="reg atlas-table">
+            <caption class="vh">Tracked vaccines, diagnostics and medicines in The Access Lag Atlas</caption>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="ascending"><button type="button" class="atlas-sort" data-sort-key="name" data-sort-type="text">Product</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="category" data-sort-type="text">Category</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="firstApproval" data-sort-type="date" data-default-dir="desc">First approval</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="approvalLag" data-sort-type="number" data-default-dir="desc">Median approval lag</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="count" data-sort-type="number" data-default-dir="desc">Countries</button></th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for p in atlasComputed.products %}
+              <tr
+                data-row
+                data-name="{{ p.name }}"
+                data-category="{{ p.category }}"
+                data-first-approval="{{ p.first_approval_date }}"
+                data-approval-lag="{% if p.approval_lag.median_days !== null %}{{ p.approval_lag.median_days }}{% endif %}"
+                data-count="{{ p.record_count }}"
+                data-search="{{ p.name }} {{ p.slug }} {{ p.category }} {{ p.disease_area }} {{ p.first_approval_authority }}"
+              >
+                <td class="w"><a class="tl" href="{{ p.url }}">{{ p.name }}</a></td>
+                <td>{{ p.category }} · {{ p.disease_area }}</td>
+                <td>{{ p.first_approval_date }} <span class="y">({{ p.first_approval_authority }})</span></td>
+                <td>{% if p.approval_lag.median_days !== null %}{{ p.approval_lag.median_days }} days{% else %}—{% endif %}</td>
+                <td>{{ p.record_count }}</td>
+              </tr>
+              {%- endfor %}
+              <tr class="atlas-empty-row" hidden>
+                <td colspan="5">No products match the current filters. <button type="button" class="atlas-reset" data-filter-reset>Clear filters</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       {%- else %}
       <h2 id="data-pipeline">Preparing the first release</h2>
       <p>No product–country records are loaded yet. When verified regulatory and introduction records are added to <code>src/_data/atlas.json</code> and validated with <code>npm run atlas:validate</code>, this build automatically generates:</p>
       <ul>
-        <li>One crawlable HTML and Markdown page per product (<code>/atlas/products/&lt;slug&gt;/</code>) and per African country (<code>/atlas/countries/&lt;iso3&gt;/</code>).</li>
+        <li>An interactive filterable and sortable explorer across products and African countries, plus one crawlable HTML and Markdown page per product (<code>/atlas/products/&lt;slug&gt;/</code>) and per country (<code>/atlas/countries/&lt;iso3&gt;/</code>).</li>
         <li>Tidy CSV, versioned JSON, and Frictionless Data Package distributions under <code>/atlas/data/</code>.</li>
         <li><code>schema.org/Dataset</code> structured data linked to Present Lab and any release Zenodo DOI.</li>
         <li>A filtered JSON API at <code>/api/v1/atlas</code> and a stateless read-only MCP server at <code>/mcp</code>.</li>
@@ -123,30 +166,75 @@
 
       {%- if atlasComputed.countries.length %}
       <h2 id="countries">Countries covered</h2>
-      <div class="atlas-table-wrap">
-        <table class="reg atlas-table">
-          <caption class="vh">African countries covered in The Access Lag Atlas</caption>
-          <thead>
-            <tr>
-              <th scope="col">Country</th>
-              <th scope="col">Subregion</th>
-              <th scope="col">Tracked products</th>
-              <th scope="col">Median approval lag</th>
-              <th scope="col">Median introduction lag</th>
-            </tr>
-          </thead>
-          <tbody>
-            {%- for c in atlasComputed.countries %}
-            <tr>
-              <td class="w"><a class="tl" href="{{ c.url }}">{{ c.name }}</a> <span class="y">({{ c.iso3 }})</span></td>
-              <td>{{ c.subregion }}</td>
-              <td>{{ c.record_count }}</td>
-              <td>{% if c.approval_lag.median_days !== null %}{{ c.approval_lag.median_days }} days{% else %}—{% endif %}</td>
-              <td>{% if c.introduction_lag.median_days !== null %}{{ c.introduction_lag.median_days }} days{% else %}—{% endif %}</td>
-            </tr>
-            {%- endfor %}
-          </tbody>
-        </table>
+      <div class="atlas-explorer" data-atlas-explorer="countries" data-default-sort="name:asc" data-item-singular="country" data-item-plural="countries">
+        <div class="atlas-controls" hidden>
+          <div class="atlas-field atlas-field--grow">
+            <label for="atlas-countries-search">Search countries</label>
+            <input id="atlas-countries-search" type="search" data-filter-search placeholder="Country or ISO-3 (e.g. NGA)…" autocomplete="off">
+          </div>
+          <div class="atlas-field">
+            <label for="atlas-countries-subregion">Subregion</label>
+            <select id="atlas-countries-subregion" data-filter-select="subregion">
+              <option value="">All subregions</option>
+              <option value="North Africa">North Africa</option>
+              <option value="West Africa">West Africa</option>
+              <option value="Central Africa">Central Africa</option>
+              <option value="East Africa">East Africa</option>
+              <option value="Southern Africa">Southern Africa</option>
+            </select>
+          </div>
+          <div class="atlas-field">
+            <label for="atlas-countries-sort">Sort by</label>
+            <select id="atlas-countries-sort" data-sort-select>
+              <option value="name:asc" data-sort-type="text">Country (A–Z)</option>
+              <option value="approvalLag:desc" data-sort-type="number">Longest approval lag</option>
+              <option value="approvalLag:asc" data-sort-type="number">Shortest approval lag</option>
+              <option value="introLag:desc" data-sort-type="number">Longest introduction lag</option>
+              <option value="introLag:asc" data-sort-type="number">Shortest introduction lag</option>
+              <option value="count:desc" data-sort-type="number">Most products tracked</option>
+            </select>
+          </div>
+        </div>
+        <div class="atlas-controls-bar" hidden>
+          <p class="atlas-status" data-explorer-status aria-live="polite"></p>
+          <button type="button" class="atlas-reset" data-filter-reset hidden>Reset filters</button>
+        </div>
+        <div class="atlas-table-wrap">
+          <table class="reg atlas-table">
+            <caption class="vh">African countries covered in The Access Lag Atlas</caption>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="ascending"><button type="button" class="atlas-sort" data-sort-key="name" data-sort-type="text">Country</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="subregion" data-sort-type="text">Subregion</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="count" data-sort-type="number" data-default-dir="desc">Tracked products</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="approvalLag" data-sort-type="number" data-default-dir="desc">Median approval lag</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="introLag" data-sort-type="number" data-default-dir="desc">Median introduction lag</button></th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for c in atlasComputed.countries %}
+              <tr
+                data-row
+                data-name="{{ c.name }}"
+                data-subregion="{{ c.subregion }}"
+                data-count="{{ c.record_count }}"
+                data-approval-lag="{% if c.approval_lag.median_days !== null %}{{ c.approval_lag.median_days }}{% endif %}"
+                data-intro-lag="{% if c.introduction_lag.median_days !== null %}{{ c.introduction_lag.median_days }}{% endif %}"
+                data-search="{{ c.name }} {{ c.iso3 }} {{ c.subregion }}"
+              >
+                <td class="w"><a class="tl" href="{{ c.url }}">{{ c.name }}</a> <span class="y">({{ c.iso3 }})</span></td>
+                <td>{{ c.subregion }}</td>
+                <td>{{ c.record_count }}</td>
+                <td>{% if c.approval_lag.median_days !== null %}{{ c.approval_lag.median_days }} days{% else %}—{% endif %}</td>
+                <td>{% if c.introduction_lag.median_days !== null %}{{ c.introduction_lag.median_days }} days{% else %}—{% endif %}</td>
+              </tr>
+              {%- endfor %}
+              <tr class="atlas-empty-row" hidden>
+                <td colspan="5">No countries match the current filters. <button type="button" class="atlas-reset" data-filter-reset>Clear filters</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       {%- endif %}
 

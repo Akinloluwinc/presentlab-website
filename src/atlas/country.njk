@@ -44,30 +44,84 @@ pagination:
 
     <div class="prose atlas-main">
       <h2>Tracked products</h2>
-      <div class="atlas-table-wrap">
-        <table class="reg atlas-table">
-          <caption class="vh">Tracked health products for {{ country.name }}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Product</th>
-              <th scope="col">Category</th>
-              <th scope="col">Status</th>
-              <th scope="col">Approval lag</th>
-              <th scope="col">Introduction lag</th>
-            </tr>
-          </thead>
-          <tbody>
-            {%- for r in country.records %}
-            <tr>
-              <td class="w"><a class="tl" href="/atlas/products/{{ r.product_slug }}/">{{ r.product_name }}</a></td>
-              <td>{{ r.category }}</td>
-              <td><code>{{ r.country_status }}</code></td>
-              <td>{% if r.approval_lag_days !== null %}{{ r.approval_lag_days }} days{% else %}—{% endif %}</td>
-              <td>{% if r.introduction_lag_days !== null %}{{ r.introduction_lag_days }} days{% else %}—{% endif %}</td>
-            </tr>
-            {%- endfor %}
-          </tbody>
-        </table>
+      <div class="atlas-explorer" data-atlas-explorer="country-products" data-default-sort="name:asc" data-item-singular="product record" data-item-plural="product records">
+        <div class="atlas-controls" hidden>
+          <div class="atlas-field atlas-field--grow">
+            <label for="atlas-country-search">Search products</label>
+            <input id="atlas-country-search" type="search" data-filter-search placeholder="Product or disease area…" autocomplete="off">
+          </div>
+          <div class="atlas-field">
+            <label for="atlas-country-category">Category</label>
+            <select id="atlas-country-category" data-filter-select="category">
+              <option value="">All categories</option>
+              <option value="vaccine">Vaccines</option>
+              <option value="diagnostic">Diagnostics</option>
+              <option value="medicine">Medicines</option>
+            </select>
+          </div>
+          <div class="atlas-field">
+            <label for="atlas-country-status">Status</label>
+            <select id="atlas-country-status" data-filter-select="status">
+              <option value="">All statuses</option>
+              <option value="introduced">introduced</option>
+              <option value="approved">approved</option>
+              <option value="pending">pending</option>
+              <option value="not_approved">not_approved</option>
+              <option value="no_public_record">no_public_record</option>
+            </select>
+          </div>
+          <div class="atlas-field">
+            <label for="atlas-country-sort">Sort by</label>
+            <select id="atlas-country-sort" data-sort-select>
+              <option value="name:asc" data-sort-type="text">Product (A–Z)</option>
+              <option value="approvalLag:asc" data-sort-type="number">Shortest approval lag</option>
+              <option value="approvalLag:desc" data-sort-type="number">Longest approval lag</option>
+              <option value="introLag:asc" data-sort-type="number">Shortest introduction lag</option>
+              <option value="introLag:desc" data-sort-type="number">Longest introduction lag</option>
+              <option value="status:asc" data-sort-type="status">Status</option>
+            </select>
+          </div>
+        </div>
+        <div class="atlas-controls-bar" hidden>
+          <p class="atlas-status" data-explorer-status aria-live="polite"></p>
+          <button type="button" class="atlas-reset" data-filter-reset hidden>Reset filters</button>
+        </div>
+        <div class="atlas-table-wrap">
+          <table class="reg atlas-table">
+            <caption class="vh">Tracked health products for {{ country.name }}</caption>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="ascending"><button type="button" class="atlas-sort" data-sort-key="name" data-sort-type="text">Product</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="category" data-sort-type="text">Category</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="status" data-sort-type="status">Status</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="approvalLag" data-sort-type="number">Approval lag</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="introLag" data-sort-type="number">Introduction lag</button></th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for r in country.records %}
+              <tr
+                data-row
+                data-name="{{ r.product_name }}"
+                data-category="{{ r.category }}"
+                data-status="{{ r.country_status }}"
+                data-approval-lag="{% if r.approval_lag_days !== null %}{{ r.approval_lag_days }}{% endif %}"
+                data-intro-lag="{% if r.introduction_lag_days !== null %}{{ r.introduction_lag_days }}{% endif %}"
+                data-search="{{ r.product_name }} {{ r.product_slug }} {{ r.category }} {{ r.disease_area }} {{ r.country_status }}"
+              >
+                <td class="w"><a class="tl" href="/atlas/products/{{ r.product_slug }}/">{{ r.product_name }}</a></td>
+                <td>{{ r.category }}</td>
+                <td><code>{{ r.country_status }}</code></td>
+                <td>{% if r.approval_lag_days !== null %}{{ r.approval_lag_days }} days{% else %}—{% endif %}</td>
+                <td>{% if r.introduction_lag_days !== null %}{{ r.introduction_lag_days }} days{% else %}—{% endif %}</td>
+              </tr>
+              {%- endfor %}
+              <tr class="atlas-empty-row" hidden>
+                <td colspan="5">No products match the current filters. <button type="button" class="atlas-reset" data-filter-reset>Clear filters</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <p class="filed"><a href="/atlas/">Back to The Access Lag Atlas</a> · <a href="/atlas/methodology/">Methodology</a></p>
     </div>

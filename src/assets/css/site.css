@@ -747,13 +747,56 @@ section{scroll-margin-top:24px}
 .atlas-stats dt{font-size:14px;line-height:1.35;color:var(--ink-2)}
 .atlas-stats dd{margin-top:4px;font-size:24px;line-height:1.2;font-weight:520;font-variant-numeric:lining-nums tabular-nums}
 .atlas-sub{display:block;font-size:14px;font-weight:400;color:var(--ink-2)}
-.atlas-table-wrap{max-width:none;overflow-x:auto;margin-top:18px}
+.atlas-explorer{margin-top:16px}
+.atlas-controls{display:flex;flex-wrap:wrap;gap:12px 16px;padding:14px 0 16px;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+.atlas-controls[hidden],.atlas-controls-bar[hidden],.atlas-reset[hidden]{display:none}
+.atlas-field{display:flex;flex-direction:column;gap:4px;flex:1 1 160px;min-width:150px}
+.atlas-field--grow{flex:2 1 220px}
+.atlas-field label{font-size:14px;line-height:1.3;color:var(--ink-2)}
+.atlas-field input,.atlas-field select{width:100%;min-height:40px;padding:7px 10px;border:1px solid var(--rule);border-radius:0;background:var(--paper);
+  color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.35}
+.atlas-field input::placeholder{color:var(--struck)}
+.atlas-field input:focus-visible,.atlas-field select:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-color:var(--ink)}
+@media (hover:hover) and (pointer:fine){
+  .atlas-field input:hover,.atlas-field select:hover{border-color:var(--ink)}
+}
+.atlas-controls-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-top:12px;font-size:15px;color:var(--ink-2)}
+.atlas-status{margin:0;font-size:15px;color:var(--ink-2);font-variant-numeric:lining-nums tabular-nums}
+.atlas-reset{padding:0;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+@media (hover:hover) and (pointer:fine){
+  .atlas-reset:hover{text-decoration-thickness:2px}
+}
+.atlas-table-wrap{max-width:none;overflow-x:auto;margin-top:14px;-webkit-overflow-scrolling:touch}
 .atlas-table{table-layout:auto;font-size:16px}
+.atlas-table tbody{border-bottom:1px solid var(--ink)}
 .atlas-table th,.atlas-table td{width:auto!important;padding-right:18px}
+.atlas-table tr[hidden]{display:none!important}
+.atlas-sort{display:inline-flex;align-items:baseline;gap:5px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.atlas-sort::after{content:"↕";font-size:.82em;color:var(--struck)}
+.atlas-table th[aria-sort="ascending"] .atlas-sort::after{content:"↑";color:var(--ink)}
+.atlas-table th[aria-sort="descending"] .atlas-sort::after{content:"↓";color:var(--ink)}
+.atlas-table th[aria-sort="ascending"] .atlas-sort,.atlas-table th[aria-sort="descending"] .atlas-sort{
+  text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.22em}
+@media (hover:hover) and (pointer:fine){
+  .atlas-sort:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+}
+.atlas-empty-row td{padding:22px 0;color:var(--ink-2);font-style:italic}
 .atlas-main code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em}
 .atlas-main pre{max-width:none;overflow-x:auto;padding:16px 18px;border:1px solid var(--rule);background:#FCFCF9;font-size:14px;line-height:1.45}
 .atlas-main pre code{font-size:1em}
 @media (max-width:860px){
   .atlas-main{grid-column:1/-1}
   .atlas-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .atlas-field,.atlas-field--grow{flex:1 1 100%;min-width:0}
+  .atlas-table{display:table;width:100%;min-width:560px}
+  .atlas-table thead{position:static;width:auto;height:auto;overflow:visible;clip:auto;clip-path:none;white-space:normal}
+  .atlas-table tbody{display:table-row-group;border-top:0}
+  .atlas-table tr{display:table-row;padding:0;border-bottom:0}
+  .atlas-table td{display:table-cell;padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)!important}
+  .atlas-table td.w{font-size:inherit}
+  .atlas-table tr:last-child td{border-bottom:1px solid var(--ink)!important}
+}
+@media print{
+  .atlas-controls,.atlas-controls-bar{display:none!important}
 }

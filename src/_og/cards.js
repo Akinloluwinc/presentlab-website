@@ -35,7 +35,7 @@ async function loadResources() {
     { name: "Source Serif 4", data: fontFile("vietnamese", 400), weight: 400, style: "normal" },
   ];
 
-  const logoBytes = readFileSync("src/assets/logo-lockup-white.png");
+  const logoBytes = readFileSync(new URL("../assets/logo-lockup-white.png", import.meta.url));
   const logoDataUri = `data:image/png;base64,${logoBytes.toString("base64")}`;
 
   resources = { fonts, logoDataUri };
@@ -259,6 +259,67 @@ function renderCardTree(card, logoDataUri) {
     );
   }
 
+  if (card.kind === "atlas") {
+    const titleLen = (card.title || "").length;
+    const titleSize = titleLen > 32 ? 62 : 74;
+    const statStrip =
+      Array.isArray(card.stats) && card.stats.length
+        ? el(
+            "div",
+            {
+              display: "flex",
+              flexDirection: "row",
+              columnGap: 52,
+              marginTop: 12,
+              paddingTop: 22,
+              borderTop: "1px solid #2E2E2B",
+            },
+            ...card.stats.map((s) =>
+              el(
+                "div",
+                { display: "flex", flexDirection: "column", rowGap: 4 },
+                el(
+                  "div",
+                  { display: "flex", fontSize: 32, lineHeight: 1.1, letterSpacing: "-0.016em", color: "#FFFFFF" },
+                  String(s.value),
+                ),
+                el("div", { display: "flex", fontSize: 16, lineHeight: 1.3, color: "#9A9A94" }, String(s.label)),
+              ),
+            ),
+          )
+        : null;
+
+    return frame(
+      logoDataUri,
+      card.kicker || "Open dataset · Africa",
+      el(
+        "div",
+        { display: "flex", flexDirection: "column", rowGap: 20, maxWidth: 1000 },
+        textBox(card.title || "The Access Lag Atlas", { fontSize: titleSize, lineHeight: 1.04, letterSpacing: "-0.026em" }),
+        card.dek
+          ? el("div", { display: "flex", fontSize: 26, lineHeight: 1.36, color: "#C9C9C3", maxWidth: 920 }, card.dek)
+          : null,
+        statStrip,
+      ),
+      el(
+        "div",
+        {
+          display: "flex",
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          width: WIDTH - 128,
+          paddingTop: 20,
+          borderTop: "1px solid #2E2E2B",
+          fontSize: 20,
+          color: "#9A9A94",
+        },
+        el("div", { display: "flex", color: "#C9C9C3" }, card.metaLeft || "presentlab.org/atlas"),
+        el("div", { display: "flex" }, card.metaRight || "CC-BY-4.0 · CSV, JSON, API & MCP"),
+      ),
+    );
+  }
+
   // Individual note: plain white title, no tracked change (per editorial style rules).
   const len = (card.title || "").length;
   const titleSize = len > 68 ? 50 : len > 42 ? 58 : 68;
@@ -314,7 +375,67 @@ function noteMetaLeft(note) {
   return "Present Lab method";
 }
 
-export async function writeOgCards({ outputDir, site, practices, notes }) {
+export function buildAtlasOgCards(atlas, atlasComputed) {
+  if (!atlas) return [];
+  const datasetName = atlas.dataset || "The Access Lag Atlas";
+  const license = atlas.license || "CC-BY-4.0";
+  const version = atlas.version || "0.1.0-draft";
+  const ov = atlasComputed?.overview;
+
+  const stats = [];
+  if (ov && ov.record_count > 0) {
+    stats.push({
+      label: ov.product_count === 1 ? "Product tracked" : "Products tracked",
+      value: String(ov.product_count),
+    });
+    stats.push({
+      label: ov.country_count === 1 ? "African country" : "African countries",
+      value: String(ov.country_count),
+    });
+    if (ov.approval_lag?.median_days !== null && ov.approval_lag?.median_days !== undefined) {
+      stats.push({ label: "Median approval lag", value: `${ov.approval_lag.median_days} days` });
+    } else if (ov.introduction_lag?.median_days !== null && ov.introduction_lag?.median_days !== undefined) {
+      stats.push({ label: "Median introduction lag", value: `${ov.introduction_lag.median_days} days` });
+    }
+  }
+
+  return [
+    {
+      kind: "atlas",
+      out: "assets/og/atlas.png",
+      kicker: atlas.published ? `Open dataset · ${atlas.spatial_coverage || "Africa"}` : "Open dataset · Draft",
+      title: datasetName,
+      dek:
+        atlas.subtitle ||
+        "How long each vaccine, test and medicine takes to reach each African country after first approval.",
+      stats,
+      metaLeft: "presentlab.org/atlas",
+      metaRight: atlas.published ? `v${version} · ${license} · API & MCP` : `${license} · CSV, JSON, API & MCP`,
+    },
+    {
+      kind: "note",
+      out: "assets/og/atlas-methodology.png",
+      kicker: `${datasetName} · Methodology`,
+      title: "Methodology",
+      dek:
+        atlasComputed?.methodology?.scope ||
+        "Definitions, status vocabulary, evidence grades, and limitations.",
+      metaLeft: "presentlab.org/atlas/methodology",
+      metaRight: `v${version} · ${license}`,
+    },
+    {
+      kind: "note",
+      out: "assets/og/atlas-contribute.png",
+      kicker: `${datasetName} · Contribute`,
+      title: "Contribute data",
+      dek: "Verified regulatory approval and introduction records from human researchers, institutions, and AI agents.",
+      metaLeft: "presentlab.org/atlas/contribute",
+      metaRight: `Human review · ${license}`,
+    },
+  ];
+}
+
+export async function writeOgCards({ outputDir, site, practices = [], notes = [], atlas = null, atlasComputed = null }) {
   const res = await loadResources();
   const cards = [
     { kind: "home", out: "assets/og/home.png" },
@@ -324,7 +445,7 @@ export async function writeOgCards({ outputDir, site, practices, notes }) {
       kicker: "Dated notes",
       subtitle: "The events we host, the methods we are developing, and what we publish.",
     },
-    ...site.typeList.map((t) => ({
+    ...(site.typeList || []).map((t) => ({
       kind: "notes-index",
       out: `assets/og/notes-${t.path}.png`,
       kicker: `Notes · ${t.plural}`,
@@ -340,9 +461,9 @@ export async function writeOgCards({ outputDir, site, practices, notes }) {
     })),
     ...notes.map((note) => {
       const d = note.data;
-      const typeLabel = site.typeList.find((t) => t.key === d.type)?.label || d.type || "Note";
+      const typeLabel = (site.typeList || []).find((t) => t.key === d.type)?.label || d.type || "Note";
       const when = d.type === "event" ? fullDateFmt.format(note.date) : monthYearFmt.format(note.date);
-      const prac = site.practices.find((p) => p.slug === d.practice);
+      const prac = (site.practices || []).find((p) => p.slug === d.practice);
       return {
         kind: "note",
         out: `assets/og/notes/${note.fileSlug}.png`,
@@ -353,6 +474,7 @@ export async function writeOgCards({ outputDir, site, practices, notes }) {
         metaRight: prac ? prac.name : site.name,
       };
     }),
+    ...(atlas && (atlas.published || site.preview) ? buildAtlasOgCards(atlas, atlasComputed) : []),
   ];
 
   for (const card of cards) {

@@ -73,7 +73,14 @@ export default function (eleventyConfig) {
       writeFileSync(join(dataDir, "datapackage.json"), toDataPackage(atlas, site.url), "utf8");
     }
 
-    await writeOgCards({ outputDir: dir.output, site, practices: ogState.practices, notes: ogState.notes });
+    await writeOgCards({
+      outputDir: dir.output,
+      site,
+      practices: ogState.practices,
+      notes: ogState.notes,
+      atlas,
+      atlasComputed,
+    });
     writeMarkdownPages({
       outputDir: dir.output,
       site,

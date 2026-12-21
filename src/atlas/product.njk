@@ -50,30 +50,87 @@ pagination:
 
     <div class="prose atlas-main">
       <h2>Country records</h2>
-      <div class="atlas-table-wrap">
-        <table class="reg atlas-table">
-          <caption class="vh">Country-by-country access lag for {{ product.name }}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Country</th>
-              <th scope="col">Status</th>
-              <th scope="col">Approval lag</th>
-              <th scope="col">Introduction lag</th>
-              <th scope="col">Evidence</th>
-            </tr>
-          </thead>
-          <tbody>
-            {%- for r in product.records %}
-            <tr>
-              <td class="w"><a class="tl" href="/atlas/countries/{{ r.country_iso3 | lower }}/">{{ r.country_name }}</a> <span class="y">({{ r.country_iso3 }})</span></td>
-              <td><code>{{ r.country_status }}</code></td>
-              <td>{% if r.approval_lag_days !== null %}{{ r.approval_lag_days }} days <span class="y">({{ r.country_approval_date }})</span>{% else %}—{% endif %}</td>
-              <td>{% if r.introduction_lag_days !== null %}{{ r.introduction_lag_days }} days <span class="y">({{ r.country_introduction_date }})</span>{% else %}—{% endif %}</td>
-              <td>{% if r.source_url %}<a class="tl" href="{{ r.source_url }}">{{ r.evidence_grade }}</a>{% else %}{{ r.evidence_grade }}{% endif %}</td>
-            </tr>
-            {%- endfor %}
-          </tbody>
-        </table>
+      <div class="atlas-explorer" data-atlas-explorer="product-countries" data-default-sort="name:asc" data-item-singular="country record" data-item-plural="country records">
+        <div class="atlas-controls" hidden>
+          <div class="atlas-field atlas-field--grow">
+            <label for="atlas-product-search">Search countries</label>
+            <input id="atlas-product-search" type="search" data-filter-search placeholder="Country, ISO-3, subregion…" autocomplete="off">
+          </div>
+          <div class="atlas-field">
+            <label for="atlas-product-subregion">Subregion</label>
+            <select id="atlas-product-subregion" data-filter-select="subregion">
+              <option value="">All subregions</option>
+              <option value="North Africa">North Africa</option>
+              <option value="West Africa">West Africa</option>
+              <option value="Central Africa">Central Africa</option>
+              <option value="East Africa">East Africa</option>
+              <option value="Southern Africa">Southern Africa</option>
+            </select>
+          </div>
+          <div class="atlas-field">
+            <label for="atlas-product-status">Status</label>
+            <select id="atlas-product-status" data-filter-select="status">
+              <option value="">All statuses</option>
+              <option value="introduced">introduced</option>
+              <option value="approved">approved</option>
+              <option value="pending">pending</option>
+              <option value="not_approved">not_approved</option>
+              <option value="no_public_record">no_public_record</option>
+            </select>
+          </div>
+          <div class="atlas-field">
+            <label for="atlas-product-sort">Sort by</label>
+            <select id="atlas-product-sort" data-sort-select>
+              <option value="name:asc" data-sort-type="text">Country (A–Z)</option>
+              <option value="approvalLag:asc" data-sort-type="number">Shortest approval lag</option>
+              <option value="approvalLag:desc" data-sort-type="number">Longest approval lag</option>
+              <option value="introLag:asc" data-sort-type="number">Shortest introduction lag</option>
+              <option value="introLag:desc" data-sort-type="number">Longest introduction lag</option>
+              <option value="status:asc" data-sort-type="status">Status</option>
+            </select>
+          </div>
+        </div>
+        <div class="atlas-controls-bar" hidden>
+          <p class="atlas-status" data-explorer-status aria-live="polite"></p>
+          <button type="button" class="atlas-reset" data-filter-reset hidden>Reset filters</button>
+        </div>
+        <div class="atlas-table-wrap">
+          <table class="reg atlas-table">
+            <caption class="vh">Country-by-country access lag for {{ product.name }}</caption>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="ascending"><button type="button" class="atlas-sort" data-sort-key="name" data-sort-type="text">Country</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="status" data-sort-type="status">Status</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="approvalLag" data-sort-type="number">Approval lag</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="introLag" data-sort-type="number">Introduction lag</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="atlas-sort" data-sort-key="evidence" data-sort-type="evidence">Evidence</button></th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for r in product.records %}
+              <tr
+                data-row
+                data-name="{{ r.country_name }}"
+                data-subregion="{{ r.subregion }}"
+                data-status="{{ r.country_status }}"
+                data-approval-lag="{% if r.approval_lag_days !== null %}{{ r.approval_lag_days }}{% endif %}"
+                data-intro-lag="{% if r.introduction_lag_days !== null %}{{ r.introduction_lag_days }}{% endif %}"
+                data-evidence="{{ r.evidence_grade }}"
+                data-search="{{ r.country_name }} {{ r.country_iso3 }} {{ r.subregion }} {{ r.country_status }} {{ r.evidence_grade }}"
+              >
+                <td class="w"><a class="tl" href="/atlas/countries/{{ r.country_iso3 | lower }}/">{{ r.country_name }}</a> <span class="y">({{ r.country_iso3 }})</span></td>
+                <td><code>{{ r.country_status }}</code></td>
+                <td>{% if r.approval_lag_days !== null %}{{ r.approval_lag_days }} days <span class="y">({{ r.country_approval_date }})</span>{% else %}—{% endif %}</td>
+                <td>{% if r.introduction_lag_days !== null %}{{ r.introduction_lag_days }} days <span class="y">({{ r.country_introduction_date }})</span>{% else %}—{% endif %}</td>
+                <td>{% if r.source_url %}<a class="tl" href="{{ r.source_url }}">{{ r.evidence_grade }}</a>{% else %}{{ r.evidence_grade }}{% endif %}</td>
+              </tr>
+              {%- endfor %}
+              <tr class="atlas-empty-row" hidden>
+                <td colspan="5">No country records match the current filters. <button type="button" class="atlas-reset" data-filter-reset>Clear filters</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <p class="filed"><a href="/atlas/">Back to The Access Lag Atlas</a> · <a href="/atlas/methodology/">Methodology</a></p>
     </div>
