@@ -3,15 +3,26 @@ layout: layouts/base.njk
 ---
 {%- from "partials/note-row.njk" import noteRow -%}
 {%- from "partials/film.njk" import film -%}
+{%- from "partials/animation.njk" import animationLoop -%}
 {%- from "partials/dispatch-sketch.njk" import dispatchSketch -%}
 {%- set shownFilms = films | filmsToShow(site.preview, "en") -%}
 {%- set frenchFilms = films | filmsToShow(site.preview, "fr") -%}
 {%- set practiceInfo = practice | practice -%}
 {%- set typeName = type | typeLabel -%}
-{#- A looping animation, when the note's .11tydata.js file sets one, goes after the first paragraph. -#}
+{#- Looping animations, when the note's .11tydata.js file sets them: `animation` goes after the first
+    paragraph, and each of `sectionAnimations` at the end of the section it is listed under. When
+    `animation` is cut from the note's first film (`fromFilm: true`), that film plays in its place
+    and is not shown at the top of the page as well. -#}
+{%- set loopFilm = shownFilms[0] if (animation and animation.fromFilm and shownFilms.length) else null -%}
 {%- if animation and animation.video -%}
-{%- set animationFigure %}{% include "partials/animation.njk" %}{% endset -%}
+{%- set animationFigure %}{{ animationLoop(animation, "film-1" if loopFilm else "anim-1", loopFilm) }}{% endset -%}
 {%- set content = content | afterFirstParagraph(animationFigure) -%}
+{%- endif %}
+{%- if sectionAnimations -%}
+{%- for slug, item in sectionAnimations -%}
+{%- set animationFigure %}{{ animationLoop(item, "anim-" ~ slug) }}{% endset -%}
+{%- set content = content | atSectionEnd(slug, animationFigure) -%}
+{%- endfor -%}
 {%- endif %}
 {%- if sections and sections.length -%}
 {%- set content = content | addHeadingIds -%}
@@ -34,7 +45,7 @@ layout: layouts/base.njk
     {%- endif %}
     <p class="dek">{{ dek }}</p>
   </div>
-  {%- if shownFilms.length %}
+  {%- if shownFilms.length and not loopFilm %}
   <div class="grid film-row">
     {{ film(shownFilms[0], true, "film-1") }}
   </div>
@@ -81,7 +92,7 @@ layout: layouts/base.njk
       <div><dt>Try it</dt><dd><a href="{{ demo }}">Explore the synthetic demo</a></dd></div>
       {%- endif %}
       {%- if shownFilms.length %}
-      <div><dt>Films</dt><dd>
+      <div><dt>{{ "Film" if shownFilms.length + frenchFilms.length == 1 else "Films" }}</dt><dd>
         {%- for f in shownFilms %}<span class="l2">{% if f.video or f.url %}<a href="#film-{{ loop.index }}" data-film-jump="film-{{ loop.index }}">{{ f.title }}</a>{% else %}{{ f.title }}{% endif %} <span class="fsize">({{ f.length }})</span></span>{% endfor -%}
         {%- if frenchFilms.length %}<span class="l2"><a href="#films-fr" lang="fr">Les films en français</a></span>{% endif -%}
       </dd></div>

@@ -296,12 +296,20 @@ section{scroll-margin-top:24px}
 .dispatch-join-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:20px}
 .prose .dispatch-join-actions .btn{text-decoration:none}
 
-/* A looping animation in a note, after the first paragraph (partials/animation.njk). */
+/* Looping animations in a note (partials/animation.njk). One can be cut from a film (4:5), which
+   plays in its place: it is never taller than the window, and its controls sit under the caption. */
 .prose .anim{margin:2em 0}
+.prose .anim--film{max-width:max(300px,calc((100svh - 40px)*.8))}
 .anim video{display:block;width:100%;height:auto;background:var(--paper)}
 .anim figcaption{margin-top:14px;max-width:34em;font-size:16px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
-.anim-toggle{margin-left:.3em;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;
+.anim-toggle,.anim-film,.film-text summary{padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;
   text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.anim-toggle{margin-left:.3em}
+.anim--film .anim-toggle{margin:0 .9em 0 0}
+.anim--film figcaption>span{display:block;margin-bottom:.25em}
+.film-text summary{width:fit-content;list-style:none}
+.film-text summary::-webkit-details-marker{display:none}
+.film-text p{margin-top:.6em}
 /* On a note page, "More notes" sits on the article grid: facts column, then prose column. */
 @media (min-width:861px){
   .more .n-when{grid-column:1/span 3}
@@ -561,7 +569,7 @@ section{scroll-margin-top:24px}
 @media print{
   :root{--m:0px}
   body{font-size:11.5pt;line-height:1.5;color:#000;background:#fff}
-  .skip,.nav,.menu,.actions,.filter,.more,.ask,.f-nav,.anim-toggle,.film-tri,.cutaway-overlay,.adv,.facts-toc{display:none!important}
+  .skip,.nav,.menu,.actions,.filter,.more,.ask,.f-nav,.anim-toggle,.anim--film,.film-tri,.cutaway-overlay,.adv,.facts-toc{display:none!important}
   .hero del,.hero ins{animation:none!important}
   .top{padding:0 0 14pt;border-bottom:1pt solid #000}
   .hero,.phead,.entry{padding-top:18pt;padding-bottom:18pt}

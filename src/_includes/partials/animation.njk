@@ -1,9 +1,24 @@
-{#- A looping animation in a note, placed after its first paragraph by layouts/note.njk.
-    The files and caption come from the note's .11tydata.js file. It plays muted, unless the
-    reader has asked for less motion, and the button pauses and plays it. -#}
-<figure class="anim">
-  <video id="anim-video" width="{{ animation.width }}" height="{{ animation.height }}" muted loop playsinline preload="none" poster="{{ animation.poster }}" aria-describedby="anim-cap">
-    <source src="{{ animation.video }}" type="video/mp4">
+{#- A looping animation in a note, placed by layouts/note.njk. Its files and caption come from the
+    note's .11tydata.js file. It plays muted while it is in view, unless the reader has asked for
+    less motion, and the button pauses and plays it. When it is cut from one of the note's films,
+    the link under it plays that film, with sound, in its place (and opens the video file directly
+    without JavaScript). -#}
+{% macro animationLoop(a, id, film) -%}
+<figure class="anim{% if film %} anim--film{% endif %}" id="{{ id }}">
+  <video width="{{ a.width }}" height="{{ a.height }}" muted loop playsinline preload="none" poster="{{ a.poster }}" aria-describedby="{{ id }}-cap">
+    <source src="{{ a.video }}" type="video/mp4">
   </video>
-  <figcaption id="anim-cap">{{ animation.caption }} <button type="button" class="anim-toggle" id="anim-toggle" hidden>Play</button></figcaption>
+  <figcaption><span id="{{ id }}-cap">{{ a.caption }}</span> <button type="button" class="anim-toggle" aria-describedby="{{ id }}-cap" hidden>Play</button>
+    {%- if film %} <a class="anim-film" href="{{ film.video }}" data-video="{{ film.video }}" data-poster="{{ film.poster }}"{% if film.captions %} data-captions="{{ film.captions }}"{% endif %} aria-label="Watch the film ({{ film.length }}, with sound): {{ film.title }}">Watch the film ({{ film.length }}, with sound)</a>
+    {%- if film.textVersion %}
+    <details class="film-text">
+      <summary>Text version</summary>
+      {%- for paragraph in film.textVersion %}
+      <p>{{ paragraph }}</p>
+      {%- endfor %}
+    </details>
+    {%- endif %}
+    {%- endif %}
+  </figcaption>
 </figure>
+{%- endmacro %}
