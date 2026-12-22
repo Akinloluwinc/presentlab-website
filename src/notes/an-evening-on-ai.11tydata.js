@@ -8,10 +8,12 @@ export default {
     name: "AI Evenings",
     description: "Small evenings in Abuja on AI and the work of Nigerian institutions.",
   },
-  // Shown under "When" in place of the first evening's date.
+  // Shown under "When" in place of the first evening's date: the next evening's date and time,
+  // then the note, followed by the first evening's time (`time` in the Markdown file).
   nextEvening: {
     date: "2027-01-30",
     when: "Saturday 30 January 2027",
+    time: "5 pm to 8 pm",
     note: "The first evening was on Saturday 5 December 2026",
   },
   extraFacts: [

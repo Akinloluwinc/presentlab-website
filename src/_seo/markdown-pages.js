@@ -259,11 +259,12 @@ function renderNote(note, { site }) {
     facts.push(`- **Date:** ${weekday.format(note.date)} ${fullDate.format(note.date)}${d.time ? ` (${d.time})` : ""}`);
     if (d.nextEvening) {
       facts.push(
-        `- **Next evening:** ${d.nextEvening.when} (${d.nextEvening.date})${d.nextEvening.note ? ` — ${d.nextEvening.note}` : ""}`,
+        `- **Next evening:** ${d.nextEvening.when} (${d.nextEvening.date})${d.nextEvening.time ? `, ${d.nextEvening.time}` : ""}${d.nextEvening.note ? ` — ${d.nextEvening.note}` : ""}`,
       );
     }
     if (d.place) facts.push(`- **Where:** ${d.place}`);
     if (d.capacity) facts.push(`- **Places:** ${d.capacity}`);
+    if (d.cost) facts.push(`- **Cost:** ${d.cost}`);
     if (d.hosts) facts.push(`- **Hosts:** ${d.hosts}`);
     if (d.reserve && !d.held) facts.push(`- **Reserve:** ${d.reserve}`);
   } else {

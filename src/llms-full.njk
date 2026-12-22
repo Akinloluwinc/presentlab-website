@@ -87,9 +87,9 @@ Findings and procedures belong to the institutions we support. We publish them o
 {{ site.url }}{{ note.url }}
 
 {{ d.type | typeLabel }}
-{%- if d.type == 'event' %} · {{ note.date | weekday }} {{ note.date | fullDate }}{% if d.time %} · {{ d.time | safe }}{% endif %}{% if d.place %} · {{ d.place | safe }}{% endif %}{% if d.capacity %} · {{ d.capacity | safe }}{% endif %}{% if d.hosts %} · Hosts: {{ d.hosts | safe }}{% endif %}
+{%- if d.type == 'event' %} · {{ note.date | weekday }} {{ note.date | fullDate }}{% if d.time %} · {{ d.time | safe }}{% endif %}{% if d.place %} · {{ d.place | safe }}{% endif %}{% if d.capacity %} · {{ d.capacity | safe }}{% endif %}{% if d.cost %} · Cost: {{ d.cost | safe }}{% endif %}{% if d.hosts %} · Hosts: {{ d.hosts | safe }}{% endif %}
 {%- else %} · {{ note.date | monthYear }}{% endif %}
-{%- if d.nextEvening %} · Next evening: {{ d.nextEvening.when | safe }} ({{ d.nextEvening.date }}){% endif %}
+{%- if d.nextEvening %} · Next evening: {{ d.nextEvening.when | safe }} ({{ d.nextEvening.date }}){% if d.nextEvening.time %}, {{ d.nextEvening.time | safe }}{% endif %}{% endif %}
 {%- if d.version %} · Version: {{ d.version | safe }}{% endif %}
 {%- if d.authors %} · Authors: {{ d.authors | safe }}{% endif %}
 {%- if d.commissioned_by %} · Commissioned by {{ d.commissioned_by | safe }}{% endif %}

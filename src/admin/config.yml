@@ -72,6 +72,7 @@ collections:
       - { label: Place, name: place, widget: string, hint: "Area and city, for example: Garki, Abuja" }
       - { label: Time, name: time, widget: string, required: false, hint: "For example: 6 pm to 9 pm. Leave empty until it is set; the page will say \"Time to follow\"." }
       - { label: Places available, name: capacity, widget: string, required: false, hint: "For example: Thirty guests" }
+      - { label: Cost, name: cost, widget: string, required: false, hint: "For example: Free. Leave empty until it is set." }
       - { label: How to reserve a place, name: reserve, widget: string, required: false, hint: "An email address, a web link, or a short instruction. Leave empty until it is set." }
       - { label: Hosts, name: hosts, widget: string, required: false }
       - &body

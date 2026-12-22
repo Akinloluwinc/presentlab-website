@@ -168,6 +168,58 @@ function placeOf(text) {
 const attendance = (text) =>
   /online/i.test(text) ? "https://schema.org/OnlineEventAttendanceMode" : "https://schema.org/OfflineEventAttendanceMode";
 
+// Times on event pages are Abuja time: West Africa Time, UTC+1 all year.
+const EVENT_ZONE = "+01:00";
+
+// A Time line as clock times: "6 pm to 9 pm", "6.30pm – 9pm", "18:00 to 21:00" or "6 to 9 pm"
+// all give { start: "18:00", end: "21:00" } (or 18:30). Wording it can't read gives nothing.
+function clockRange(text) {
+  const m = String(text || "")
+    .toLowerCase()
+    .match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*(?:to|until|till|-|–|—)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/);
+  if (!m) return undefined;
+  const [, h1, m1 = "00", ap1, h2, m2 = "00", ap2] = m;
+  const clock = (hour, minutes, meridiem) => {
+    let h = Number(hour);
+    if (meridiem === "pm" && h < 12) h += 12;
+    if (meridiem === "am" && h === 12) h = 0;
+    return h <= 23 && Number(minutes) <= 59 ? `${String(h).padStart(2, "0")}:${minutes}` : undefined;
+  };
+  const end = clock(h2, m2, ap2 || ap1);
+  // "6 to 9 pm": the start takes the end's am or pm, unless that puts it after the end ("11 to 1 pm").
+  let start = clock(h1, m1, ap1 || ap2);
+  if (!ap1 && ap2 && start > end) start = clock(h1, m1, ap2 === "pm" ? "am" : "pm");
+  return start && end ? { start, end } : undefined;
+}
+
+// When an event starts and ends. With a time on the page, both are dates and times in Abuja time,
+// and an end before the start is after midnight. Without one, both are the event's day ("2027-01-30"):
+// a note describes an event on a single day.
+function eventDates(day, time) {
+  const range = /^\d{4}-\d{2}-\d{2}$/.test(day || "") ? clockRange(time) : undefined;
+  if (!range) return { startDate: day, endDate: day };
+  let endDay = day;
+  if (range.end <= range.start) {
+    const next = new Date(`${day}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    endDay = next.toISOString().slice(0, 10);
+  }
+  return { startDate: `${day}T${range.start}:00${EVENT_ZONE}`, endDate: `${endDay}T${range.end}:00${EVENT_ZONE}` };
+}
+
+// A Cost line as the offer of a place. Only "Free" is read for now: a place at no charge, priced 0
+// in naira. Other wording gives no offer. While places can be taken, the offer has the sign-up link.
+function offerOf(cost, signUp) {
+  if (!/^free\b/i.test(String(cost || "").trim())) return undefined;
+  return {
+    "@type": "Offer",
+    price: 0,
+    priceCurrency: "NGN",
+    url: signUp,
+    availability: signUp ? "https://schema.org/InStock" : undefined,
+  };
+}
+
 // "CC BY-NC-SA 4.0" as the licence's address.
 function licenceUrl(text) {
   const m = String(text || "").match(/^CC (BY(?:-(?:NC|ND|SA))*) (\d\.\d)$/i);
@@ -227,27 +279,33 @@ function noteGraph(data, url, page, modified) {
           (f) => /join|reserve|register/i.test(`${f.label || ""} ${f.linkText || ""}`) && /^https?:\/\//.test(f.href || ""),
         )?.href;
     const registerAction = reserveUrl ? { "@type": "RegisterAction", target: reserveUrl } : undefined;
-    const event = (id, name, startDate, description, allowRegister) => ({
+    // The Hosts line names who leads the gathering: Google calls them its performers.
+    const performer = data.hosts ? authorsOf(data.hosts) : undefined;
+    const event = (id, name, day, time, description, allowRegister) => ({
       "@type": "Event",
       "@id": id,
       name,
       description,
-      startDate,
+      ...eventDates(day, time),
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: data.place ? attendance(data.place) : undefined,
       location: where,
       organizer: { "@id": ORGANIZATION },
+      performer,
+      offers: offerOf(data.cost, allowRegister ? reserveUrl : undefined),
       url,
       image,
       superEvent: series,
       potentialAction: allowRegister ? registerAction : undefined,
     });
-    const events = [event(`${url}#event`, data.title, published, data.dek, !data.held)];
+    const events = [event(`${url}#event`, data.title, published, data.time, data.dek, !data.held)];
     if (data.nextEvening?.date) {
       const nextName = data.series?.name
         ? `${data.series.name} — ${data.nextEvening.when || data.nextEvening.date}`
         : data.title;
-      events.push(event(`${url}#next`, nextName, data.nextEvening.date, data.series?.description || data.dek, true));
+      events.push(
+        event(`${url}#next`, nextName, data.nextEvening.date, data.nextEvening.time, data.series?.description || data.dek, true),
+      );
     }
     if (data.series) {
       nodes.push({

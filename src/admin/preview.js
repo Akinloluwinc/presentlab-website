@@ -77,6 +77,7 @@
         ]));
         facts.push(fact("Where", get("place")));
         facts.push(fact("Places", get("capacity")));
+        facts.push(fact("Cost", get("cost")));
         facts.push(fact("Reserve", formatReserve(get("reserve"))));
         facts.push(fact("Hosts", get("hosts")));
       } else {

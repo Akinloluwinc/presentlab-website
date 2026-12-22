@@ -50,3 +50,59 @@ test("a film's uploadDate is when its video file was last published, or else the
   if (published) assert.equal(new Date(launch.uploadDate).getTime(), published.getTime());
   else assert.equal(launch.uploadDate, noteDate);
 });
+
+function eventsOn(extra) {
+  const graph = structuredData({
+    section: "notes",
+    type: "event",
+    title: "An Evening on AI",
+    dek: "A test evening.",
+    place: "Abuja",
+    held: true,
+    series: { name: "AI Evenings", description: "Small evenings in Abuja." },
+    nextEvening: { date: "2027-01-30", when: "Saturday 30 January 2027" },
+    extraFacts: [{ label: "Join the next evening", href: "https://forms.gle/example", linkText: "Join us" }],
+    ...extra,
+    page: { url: "/notes/an-evening-on-ai/", inputPath: "./src/notes/an-evening-on-ai.md", date: new Date("2026-12-05") },
+  });
+  const byId = (id) => graph.find((node) => node["@id"] === `https://presentlab.org/notes/an-evening-on-ai/#${id}`);
+  return { held: byId("event"), next: byId("next") };
+}
+
+test("an event's start and end are its times on the page, in Abuja time, or else its day", () => {
+  const { held, next } = eventsOn({ time: "6 pm to 9 pm", nextEvening: { date: "2027-01-30", time: "6.30 to 9.30 pm" } });
+  assert.equal(held.startDate, "2026-12-05T18:00:00+01:00");
+  assert.equal(held.endDate, "2026-12-05T21:00:00+01:00");
+  assert.equal(next.startDate, "2027-01-30T18:30:00+01:00");
+  assert.equal(next.endDate, "2027-01-30T21:30:00+01:00");
+
+  const late = eventsOn({ time: "9 pm to 1 am" }).held;
+  assert.equal(late.endDate, "2026-12-06T01:00:00+01:00");
+  assert.equal(eventsOn({ time: "11 to 1 pm" }).held.startDate, "2026-12-05T11:00:00+01:00");
+  assert.equal(eventsOn({ time: "18:00–21:00" }).held.endDate, "2026-12-05T21:00:00+01:00");
+
+  const untimed = eventsOn({});
+  assert.equal(untimed.held.startDate, "2026-12-05");
+  assert.equal(untimed.held.endDate, "2026-12-05");
+  assert.equal(untimed.next.startDate, "2027-01-30");
+  assert.equal(untimed.next.endDate, "2027-01-30");
+  assert.equal(eventsOn({ time: "Evening" }).held.endDate, "2026-12-05");
+});
+
+test("Hosts and Cost on the page become each event's performer and offer", () => {
+  const { held, next } = eventsOn({ hosts: "Present Lab", cost: "Free" });
+  for (const event of [held, next]) {
+    assert.deepEqual(event.performer, [{ "@id": "https://presentlab.org/#organization" }]);
+    assert.equal(event.offers.price, 0);
+    assert.equal(event.offers.priceCurrency, "NGN");
+  }
+  // Only the evening still to come offers a place through the sign-up form.
+  assert.equal(held.offers.url, undefined);
+  assert.equal(held.offers.availability, undefined);
+  assert.equal(next.offers.url, "https://forms.gle/example");
+  assert.equal(next.offers.availability, "https://schema.org/InStock");
+
+  const silent = eventsOn({ cost: "Pay what you can" });
+  assert.equal(silent.held.offers, undefined);
+  assert.equal(silent.held.performer, undefined);
+});
