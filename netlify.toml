@@ -119,7 +119,17 @@
 # new file, so links already shared keep working.
 [[redirects]]
   from = "/assets/uploads/present-lab-rapid-preparedness-diagnostic-v1.0.pdf"
-  to = "/assets/uploads/present-lab-rapid-preparedness-diagnostic-methodology-note-v1.0.pdf"
+  to = "/assets/uploads/present-lab-rapid-preparedness-diagnostic-methodology-note-v1.1.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/assets/uploads/present-lab-rapid-preparedness-diagnostic-methodology-note-v1.0.pdf"
+  to = "/assets/uploads/present-lab-rapid-preparedness-diagnostic-methodology-note-v1.1.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/assets/uploads/present-lab-airport-diagnostic-partner-brief-v1.0.pdf"
+  to = "/assets/uploads/present-lab-airport-diagnostic-partner-brief-v1.1.pdf"
   status = 301
 
 # Short address for SIMEX, used in the launch film and posts. 302 (temporary), so it can later point
