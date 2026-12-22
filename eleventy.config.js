@@ -141,6 +141,16 @@ export default function (eleventyConfig) {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
 
+  // Puts a block of HTML at the end of the section under a named <h2> (at the end of the text if no
+  // heading has that name).
+  eleventyConfig.addFilter("atSectionEnd", (html, targetSlug, block) => {
+    const text = String(html || "");
+    const headings = [...text.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)];
+    const section = headings.findIndex((match) => headingSlug(match[1]) === targetSlug);
+    const end = (section !== -1 && headings[section + 1]?.index) || text.length;
+    return text.slice(0, end) + block + text.slice(end);
+  });
+
   // Adds stable id attributes to <h2> and <h3> elements so in-page dispatch scroller links jump cleanly.
   eleventyConfig.addFilter("addHeadingIds", (html) =>
     String(html || "").replace(/<(h[23])>([\s\S]*?)<\/\1>/g, (match, tag, inner) => {

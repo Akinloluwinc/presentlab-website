@@ -59,10 +59,10 @@
     }
   }
 
-  // 4. Looping note animation: play only when in view, respecting reduced-motion and Save-Data.
-  const animVideo = document.getElementById("anim-video");
-  const animButton = document.getElementById("anim-toggle");
-  if (animVideo && animButton) {
+  // 4. Looping note animations: play only when in view, respecting reduced-motion and Save-Data.
+  for (const figure of document.querySelectorAll(".anim")) {
+    const animVideo = figure.querySelector("video");
+    const animButton = figure.querySelector(".anim-toggle");
     let manualChoice = null;
     const syncLabel = () => {
       animButton.textContent = animVideo.paused ? "Play" : "Pause";
@@ -99,7 +99,8 @@
     syncLabel();
   }
 
-  // 5. Film posters: swap for native HTML5 video first, cookie-free embed if needed.
+  // 5. Films: swap a poster, or the silent loop cut from the film, for native HTML5 video first,
+  //    cookie-free embed if needed.
   const makeEmbed = (link) => {
     const frame = document.createElement("iframe");
     frame.src = link.dataset.embed;
@@ -112,11 +113,22 @@
   const playFilm = (link) => {
     if (link.dataset.video) {
       const video = document.createElement("video");
-      video.className = "film-frame";
+      const loop = link.closest(".anim")?.querySelector("video");
+      if (loop) [video.width, video.height] = [loop.width, loop.height];
+      else video.className = "film-frame";
       video.controls = true;
       video.playsInline = true;
       video.preload = "auto";
       if (link.dataset.poster) video.poster = link.dataset.poster;
+      if (link.dataset.captions) {
+        const captions = document.createElement("track");
+        const french = link.closest("[lang]")?.lang === "fr";
+        captions.kind = "captions";
+        captions.srclang = french ? "fr" : "en";
+        captions.label = french ? "Français" : "English";
+        captions.src = link.dataset.captions;
+        video.append(captions);
+      }
       video.setAttribute("aria-label", link.getAttribute("aria-label") || "Film");
       if (link.dataset.embed) {
         video.addEventListener(
@@ -128,7 +140,13 @@
         );
       }
       video.src = link.dataset.video;
-      link.replaceWith(video);
+      if (loop) {
+        loop.closest(".anim").querySelector(".anim-toggle").remove();
+        loop.replaceWith(video);
+        link.remove();
+      } else {
+        link.replaceWith(video);
+      }
       video.play().catch(() => {});
       video.focus();
       return;
@@ -146,19 +164,19 @@
       if (!fig) return;
       event.preventDefault();
       fig.scrollIntoView({ behavior: "smooth", block: "center" });
-      const link = fig.querySelector("a.film-play[data-video], a.film-play[data-embed]");
+      const link = fig.querySelector("a[data-video], a[data-embed]");
       if (link) {
         playFilm(link);
         return;
       }
-      const video = fig.querySelector("video.film-frame");
+      const video = fig.querySelector("video");
       if (video) {
         video.play().catch(() => {});
         video.focus();
       }
       return;
     }
-    const link = event.target.closest("a.film-play[data-video], a.film-play[data-embed]");
+    const link = event.target.closest("a[data-video], a[data-embed]");
     if (!link) return;
     event.preventDefault();
     playFilm(link);
