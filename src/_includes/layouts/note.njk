@@ -44,7 +44,7 @@ layout: layouts/base.njk
     <dl class="facts">
       {%- if type == 'event' %}
       {%- if nextEvening %}
-      <div><dt>When</dt><dd>Next evening: <time datetime="{{ nextEvening.date }}">{{ nextEvening.when }}</time><span class="tbc">{{ nextEvening.note or "Time to follow" }}</span></dd></div>
+      <div><dt>When</dt><dd>Next evening: <time datetime="{{ nextEvening.date }}">{{ nextEvening.when }}</time>{% if nextEvening.time %}<span class="l2">{{ nextEvening.time }}</span>{% endif %}{% if nextEvening.note %}<span class="tbc">{{ nextEvening.note }}{% if time %}, {{ time }}{% endif %}</span>{% elif not nextEvening.time %}<span class="tbc">Time to follow</span>{% endif %}</dd></div>
       {%- else %}
       <div><dt>When</dt><dd><time datetime="{{ page.date | isoDate }}">{{ page.date | weekday }} {{ page.date | fullDate }}</time>{% if time %}<span class="l2">{{ time }}</span>{% else %}<span class="tbc">Time to follow</span>{% endif %}</dd></div>
       {%- endif %}
@@ -53,6 +53,9 @@ layout: layouts/base.njk
       {%- endif %}
       {%- if capacity %}
       <div><dt>Places</dt><dd>{{ capacity }}</dd></div>
+      {%- endif %}
+      {%- if cost %}
+      <div><dt>Cost</dt><dd>{{ cost }}</dd></div>
       {%- endif %}
       {%- if not held %}
       <div><dt>Reserve</dt><dd>{% if reserve %}{{ reserve | reserveLink | safe }}{% else %}<span class="tbc">Details to follow</span>{% endif %}</dd></div>
