@@ -67,11 +67,12 @@ export default {
   // Deploy previews use it to show what a page will look like before every link is in place.
   preview: process.env.CONTEXT !== "production",
 
-  // Seasonal: the advent doors at the top of the footer, on every page. Browsers show them from
-  // 1 December to `until` (Abuja time); outside those dates they stay hidden. Set `on: false`, or
-  // delete this block, to take them off the site. One word sits behind each door, 1 to 24.
+  // Seasonal: the advent doors at the top of the footer. Off since Christmas 2026, so no page
+  // carries them. To bring them back next December, set `on: true` and move `year` and `until` on
+  // a year: browsers then show them from 1 December to `until` (Abuja time). One word sits behind
+  // each door, 1 to 24.
   advent: {
-    on: true,
+    on: false,
     year: 2026,
     until: "2027-01-06",
     words: [
