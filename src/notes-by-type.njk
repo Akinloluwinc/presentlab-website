@@ -10,7 +10,7 @@ section: notes
 eleventyComputed:
   filterType: "{{ kind.key }}"
   metaTitle: "{{ kind.plural }} — Notes — Present Lab"
-  metaDescription: "{{ kind.description }}"
+  metaDescription: "{{ kind.searchDescription }}"
   ogImage: "/assets/og/notes-{{ kind.path }}.png"
 ---
 {% include "partials/notes-listing.njk" %}

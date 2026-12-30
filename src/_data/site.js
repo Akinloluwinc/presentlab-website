@@ -127,6 +127,9 @@ export default {
   ],
 
   // Kinds of note. Keys match the "type" field the editor writes into each note.
+  // "description" is the short line printed on each list page's social card. "searchDescription" is
+  // the fuller sentence search engines quote for that page: keep it between 100 and 160 characters,
+  // because Bing reports shorter ones as too short.
   typeList: [
     {
       key: "event",
@@ -134,6 +137,8 @@ export default {
       plural: "Events",
       path: "events",
       description: "Gatherings hosted by Present Lab in Abuja and online, coming up and in the archive.",
+      searchDescription:
+        "Gatherings hosted by Present Lab in Abuja and online, including our AI Evenings: the ones coming up, and an archive of those already held.",
     },
     {
       key: "method",
@@ -141,6 +146,8 @@ export default {
       plural: "Methods",
       path: "methods",
       description: "Diagnostic tools, simulation platforms and working methods developed by Present Lab.",
+      searchDescription:
+        "Diagnostic tools, simulation platforms and working methods developed by Present Lab, including SIMEX and a rapid preparedness diagnostic for airports.",
     },
     {
       key: "publication",
@@ -148,6 +155,8 @@ export default {
       plural: "Publications",
       path: "publications",
       description: "Research papers, reports and co-design toolkits published by Present Lab.",
+      searchDescription:
+        "Research papers, reports and co-design toolkits published by Present Lab, on subjects including locally led development, power in philanthropy and AI.",
     },
   ],
 };
