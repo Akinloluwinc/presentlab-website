@@ -7,8 +7,8 @@ Netlify, with a notes editor at `/admin/` ([Decap CMS](https://decapcms.org/)).
 
 - Every push to `main` is built and deployed by Netlify within a couple of minutes. Netlify keeps
   every previous deploy, so any change can be rolled back from the Netlify dashboard.
-- Pull requests get a private deploy preview (Netlify team login required). Previews do not use
-  the Free plan's monthly credits; each production deploy uses 15.
+- Pull requests get a private deploy preview (Netlify team login required). Building a
+  preview uses none of the Pro plan's monthly credits; each successful production deploy uses 15.
 - The build turns the templates and Markdown files in `src/` into the finished site in `_site/`.
 
 ## What lives where
